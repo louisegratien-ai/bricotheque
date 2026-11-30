@@ -1,0 +1,14 @@
+# Config de l'IDE (perso à chacun)
+.idea/
+.vscode/
+
+# Dépendances Composer (se réinstallent avec composer install)
+/vendor/
+
+# Identifiants et variables d'environnement
+.env
+
+# Fichiers système
+Thumbs.db
+desktop.ini
+.DS_Store
