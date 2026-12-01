@@ -14,11 +14,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_post();
 
     // Données gardées brutes : l'échappement se fait à l'affichage avec e()
-    $pseudo = trim($_POST['pseudo'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    // Le mot de passe n'est jamais modifié avant d'être hashé
-    $mdp = $_POST['mdp'] ?? '';
-    $mdp2 = $_POST['mdp2'] ?? '';
+    $pseudo = trim(e($_POST['pseudo'] ?? ''));
+    $email = trim(e($_POST['email'] ?? ''));
+    $mdp = trim(e($_POST['mdp'] ?? ''));
+    $mdp2 = trim(e($_POST['mdp2'] ?? ''));
 
     // RG1 : pseudo et email uniques, mot de passe de 8 caractères minimum dont un chiffre
     $erreurs = erreurs_compte($pseudo, $email, $mdp, $mdp2);

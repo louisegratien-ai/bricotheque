@@ -1,14 +1,14 @@
 <?php
 require __DIR__ . '/../inc/fonction.php';
 
-// F9 : page réservée aux bénévoles, vérifiée côté serveur
+// F9 : page réservée aux bénévoles, vérifié côté serveur
 exiger_benevole();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Refuse les requêtes qui ne viennent pas d'un formulaire du site (jeton CSRF)
     verifier_post();
 
-    // Traitement du formulaire (ajout de la catégorie) à écrire ici
+
 }
 
 $titre = 'Catégories';

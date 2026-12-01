@@ -12,8 +12,8 @@ $email = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_post();
 
-    $email = trim($_POST['email'] ?? '');
-    $mdp = $_POST['mdp'] ?? '';
+    $email = trim(e($_POST['email'] ?? ''));
+    $mdp = e($_POST['mdp'] ?? '');
 
     // F5 : la connexion se fait avec l'e-mail et le mot de passe
     $membre = requete('SELECT * FROM membres WHERE email = ?', [$email])->fetch();
