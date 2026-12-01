@@ -1,6 +1,6 @@
 <?php
-require __DIR__ . '/config/db.php';
-require __DIR__ . '/inc/functions.php';
+require __DIR__ . '/../inc/functions.php';
+require __DIR__ . '/../config/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST'){
     $erreurs = [];
