@@ -1,33 +1,48 @@
 <?php
-require 'inc/functions.php';
-require 'config/db.php';
+require __DIR__ . '/inc/fonction.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST'){
-    $erreurs =[];
-    $sql = "SELECT * FROM `membres` WHERE `membres`.`pseudo` = :pseudo";
-    $recupPseudo = executeSql($pdo, $sql,['pseudo' =>  $_POST['pseudo']])-> fetch();
-    $pseudoBase = $recupPseudo["pseudo"];
-    $mdpBase = $recupPseudo["mdp"];
-    if (password_verify($_POST["mdp"], $mdpBase) && $_POST["pseudo"] === $pseudoBase){
-        session_start();
-        $_SESSION["pseudo"]= $pseudoBase;
-        $_SESSION["id"] = $recupPseudo["id"];
-        $_SESSION["role"] = $recupPseudo["benevole"] === 1 ?  "benevole" : "adherent";
-        header('location: accueil.php');
-        exit();
-    }else{
-        echo "pseudo ou mot de passe incorrect";
-    }
-
+// Un membre déjà connecté n'a rien à faire sur cette page
+if (user()) {
+    redirect('index.php');
 }
+
+$erreur = '';
+$email = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verifier_post();
+
+    $email = trim($_POST['email'] ?? '');
+    $mdp = $_POST['mdp'] ?? '';
+
+    // F5 : la connexion se fait avec l'e-mail et le mot de passe
+    $membre = requete('SELECT * FROM membres WHERE email = ?', [$email])->fetch();
+
+    // Même message si l'e-mail est inconnu ou si le mot de passe est faux :
+    // on ne donne aucun indice sur les comptes qui existent
+    if ($membre && password_verify($mdp, $membre['mdp'])) {
+        connecter($membre); // ne garde en session que l'id, le pseudo et le statut bénévole
+        flash('Bonjour ' . $membre['pseudo'] . ', te revoilà !');
+        redirect('index.php');
+    }
+    $erreur = 'E-mail ou mot de passe incorrect.';
+}
+
+$titre = 'Connexion';
+require __DIR__ . '/inc/header.php';
 ?>
 <h1>Connexion</h1>
 
-<form method="post">
+<?php if ($erreur): ?>
+    <p class="alerte alerte-erreur" role="alert"><?= e($erreur) ?></p>
+<?php endif; ?>
+
+<form method="post" action="connexion.php">
+    <?= csrf_champ() ?>
 
     <div class="champ">
-        <label for="pseudo">pseudo</label>
-        <input id="pseudo" name="pseudo" autocomplete="pseudo">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" value="<?= e($email) ?>" autocomplete="email">
     </div>
 
     <div class="champ">
@@ -35,7 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
         <input type="password" id="mdp" name="mdp" autocomplete="current-password">
     </div>
 
-
-    <button type="submit">Se connecter</button>
-
+    <button type="submit" class="btn">Se connecter</button>
 </form>
+
+<p>Pas encore de compte ? <a href="inscription.php">Créer un compte</a></p>
+
+<?php require __DIR__ . '/inc/footer.php'; ?>
