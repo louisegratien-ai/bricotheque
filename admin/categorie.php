@@ -2,14 +2,14 @@
 require __DIR__ . '/../inc/fonction.php';
 
 // F9 : page réservée aux bénévoles, vérifié côté serveur
-//exiger_benevole();
+exiger_benevole();
+$erreurs = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Refuse les requêtes qui ne viennent pas d'un formulaire du site (jeton CSRF)
     verifier_post();
 
-    $erreurs = [];
-    $nomPost = trim(e($_POST['nom'])) ?? '';
+    $nomPost = trim(e($_POST['nom'] ?? '')) ;
     if ($nomPost === ''){
         $erreurs['nom'] = 'le nom ne peux pas etre vide';
     }elseif (requete('SELECT COUNT(*) FROM `categories` WHERE `nom` = ?', [$nomPost])->fetchColumn()>0){
@@ -23,15 +23,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $titre = 'Catégories';
-//require __DIR__ . '/../inc/header.php';
+require __DIR__ . '/../inc/header.php';
 ?>
 <h1>catégorie</h1>
 
 <h2> ajout catégorie</h2>
 <form action="categorie.php" method="post">
     <?= csrf_champ() ?>
-    <label for="nom">Nom de la catégorie</label>
-    <input type="text" id="nom" name="nom">
+    <div class="champ">
+        <label for="nom">Nom de la catégorie</label>
+        <input type="text" id="nom" name="nom" value="<?= ($nomPost ?? '') ?>" class="<?= classe_champ($erreurs, 'nom') ?>">
+        <?= erreur_champ($erreurs, 'nom') ?>
+    </div>
     <button type="submit" class="btn">Ajouter</button>
 </form>
 
@@ -50,4 +53,4 @@ $categorie = requete("SELECT `nom` FROM `categories`")->fetchAll();
     ?>
 </ul>
 
-<?php //require __DIR__ . '/../inc/footer.php'; ?>
+<?php require __DIR__ . '/../inc/footer.php'; ?>
