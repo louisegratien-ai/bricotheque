@@ -3,7 +3,7 @@ require_once __DIR__ . '/fonction.php';
 $pageCourante = basename($_SERVER['SCRIPT_NAME']);
 $dossierAdmin = basename(dirname($_SERVER['SCRIPT_NAME'])) === 'admin';
 $u = user();
-$nbMessages = est_benevole() ? nb_messages_a_traiter() : 0;
+$nbMessages = 0; // Table messages absente (hors cahier des charges) : compteur désactivé
 
 function lien_menu(string $chemin, string $libelle, bool $actif, string $classe = '', int $compteur = 0): string
 {

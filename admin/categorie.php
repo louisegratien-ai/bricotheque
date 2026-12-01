@@ -1,16 +1,26 @@
 <?php
-session_start();
-if ($_SESSION['role'] !== "benevole"){
-    header('location: index.php');
-    exit();
-};
-?>
+require __DIR__ . '/../inc/fonction.php';
 
-<h2> Ajout catégorie</h2>
+// F9 : page réservée aux bénévoles, vérifiée côté serveur
+exiger_benevole();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Refuse les requêtes qui ne viennent pas d'un formulaire du site (jeton CSRF)
+    verifier_post();
+
+    // Traitement du formulaire (ajout de la catégorie) à écrire ici
+}
+
+$titre = 'Catégories';
+require __DIR__ . '/../inc/header.php';
+?>
+<h1>Ajout catégorie</h1>
+
 <form action="categorie.php" method="post">
-    <label for="">
-        <input type="text" name="nom">
-    </label>
-    <button type="submit">ajouter</button>
+    <?= csrf_champ() ?>
+    <label for="nom">Nom de la catégorie</label>
+    <input type="text" id="nom" name="nom">
+    <button type="submit" class="btn">Ajouter</button>
 </form>
-<?php
+
+<?php require __DIR__ . '/../inc/footer.php'; ?>

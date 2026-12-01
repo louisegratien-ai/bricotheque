@@ -105,6 +105,8 @@ function est_benevole(): bool
 
 function connecter(array $membre): void
 {
+    // Nouvel identifiant de session à la connexion (protège de la fixation de session)
+    session_regenerate_id(true);
     $_SESSION['user'] = [
         'id'       => (int) $membre['id'],
         'pseudo'   => $membre['pseudo'],
@@ -329,7 +331,7 @@ function erreurs_compte(string $pseudo, string $email, string $mdp, string $mdp2
     }
 
     if ($mdpObligatoire || $mdp !== '') {
-        if (strlen($mdp) < 8) {
+        if (mb_strlen($mdp) < 8) {
             $erreurs['mdp'] = 'Le mot de passe doit contenir au moins 8 caractères.';
         } elseif (!preg_match('/\d/', $mdp)) {
             $erreurs['mdp'] = 'Le mot de passe doit contenir au moins un chiffre.';
