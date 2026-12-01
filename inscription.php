@@ -41,13 +41,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
                     'email' => $email,
                     'date_inscription' => date('Y-m-d')
                 ]));
-                $sql = "SELECT `id` AS `id` FROM `membres` WHERE `membres`.`pseudo` = :pseudo";
-                $id = executeSql($pdo, $sql, (['pseudo' => $pseudo])) -> fetch();
+                $sql = "SELECT * FROM `membres` WHERE `membres`.`pseudo` = :pseudo";
+                $info = executeSql($pdo, $sql, (['pseudo' => $pseudo])) -> fetch();
                 session_start();
-                $_SESSION['membres'] = [
-                    'id' => $id['id'],
-                    'pseudo' => $pseudo,
-                ];
+                $_SESSION['id'] = $info['id'];
+                $_SESSION['pseudo'] = $pseudo;
+                $_SESSION['role'] = $info['benevole'] === 1 ? "benevole" : "adherent";
                 header('location: accueil.php');
                 exit;
             }catch (PDOException $e){
@@ -59,31 +58,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 
 }
 ?>
-<h1>Créer un compte</h1>
+    <h2>formulaire ajout utilisateur</h2>
+    <form action="inscription.php" method="post">
+        <label for="">
+            email
+            <input type="email" name="email">
+        </label>
+        <label for="">
+            mot de passe
+            <input type="password" name="mdp">
+        </label>
+        <label for="">
+            pseudo
+            <input type="text" name="pseudo">
+        </label>
+        <input type="submit" value="envoyer">
+    </form>
 
-<?php if (!empty($erreurs)): ?>
-    <ul>
-        <?php foreach ($erreurs as $erreur): ?>
-            <li><?= htmlspecialchars($erreur) ?></li>
-        <?php endforeach; ?>
-    </ul>
-<?php endif; ?>
-
-<form method="post" action="inscription.php">
-    <div>
-        <label for="pseudo">Pseudo</label>
-        <input type="text" id="pseudo" name="pseudo" value="<?= htmlspecialchars($_POST['pseudo'] ?? '') ?>">
-    </div>
-
-    <div>
-        <label for="email">E-mail</label>
-        <input type="email" id="email" name="email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
-    </div>
-
-    <div>
-        <label for="mdp">Mot de passe (8 caractères minimum, dont 1 lettre, 1 chiffre et 1 caractère spécial)</label>
-        <input type="password" id="mdp" name="mdp">
-    </div>
-
-    <button type="submit">S'inscrire</button>
-</form>
+<?php var_dump($erreurs);

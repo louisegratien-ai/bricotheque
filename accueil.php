@@ -1,4 +1,4 @@
 <?php
 session_start();
-$pseudo = $_SESSION['membres']['pseudo'];
+$pseudo = $_SESSION['pseudo'];
 echo "hello $pseudo";
