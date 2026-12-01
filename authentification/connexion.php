@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 ?>
 <h1>Connexion</h1>
 
-<form method="post">
+<form method="post" action="connexion.php">
 
     <div class="champ">
         <label for="pseudo">pseudo</label>
