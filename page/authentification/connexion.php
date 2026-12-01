@@ -1,9 +1,9 @@
 <?php
-require __DIR__ . '/inc/fonction.php';
+require __DIR__ . '/../../inc/fonction.php';
 
 // Un membre déjà connecté n'a rien à faire sur cette page
 if (user()) {
-    redirect('index.php');
+    redirect(url('index.php'));
 }
 
 $erreur = '';
@@ -23,13 +23,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($membre && password_verify($mdp, $membre['mdp'])) {
         connecter($membre); // ne garde en session que l'id, le pseudo et le statut bénévole
         flash('Bonjour ' . $membre['pseudo'] . ', te revoilà !');
-        redirect('index.php');
+        redirect(url('index.php'));
     }
     $erreur = 'E-mail ou mot de passe incorrect.';
 }
 
 $titre = 'Connexion';
-require __DIR__ . '/inc/header.php';
+require __DIR__ . '/../../inc/header.php';
 ?>
 <h1>Connexion</h1>
 
@@ -55,4 +55,4 @@ require __DIR__ . '/inc/header.php';
 
 <p>Pas encore de compte ? <a href="inscription.php">Créer un compte</a></p>
 
-<?php require __DIR__ . '/inc/footer.php'; ?>
+<?php require __DIR__ . '/../../inc/footer.php'; ?>
