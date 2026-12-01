@@ -1,0 +1,60 @@
+<?php
+require_once __DIR__ . '/fonction.php';
+$pageCourante = basename($_SERVER['SCRIPT_NAME']);
+$dossierAdmin = basename(dirname($_SERVER['SCRIPT_NAME'])) === 'admin';
+$u = user();
+$nbMessages = est_benevole() ? nb_messages_a_traiter() : 0;
+
+function lien_menu(string $chemin, string $libelle, bool $actif, string $classe = '', int $compteur = 0): string
+{
+    $pastille = $compteur > 0 ? ' <span class="pastille" title="Messages à traiter">' . $compteur . '</span>' : '';
+    return '<a href="' . e(url($chemin)) . '" class="' . trim($classe . ($actif ? ' actif' : '')) . '">' . e($libelle) . $pastille . '</a>';
+}
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= e(($titre ?? 'Accueil') . ' – La Bricothèque') ?></title>
+    <link rel="icon" href="<?= e(url('img/logo.png')) ?>">
+    <link rel="stylesheet" href="<?= e(url('css/style.css')) ?>">
+</head>
+<body>
+<header class="entete">
+    <div class="conteneur entete-inner">
+        <a href="<?= e(url('index.php')) ?>" class="logo">
+            <img src="<?= e(url('img/logo.png')) ?>" alt="La Bricothèque – accueil">
+        </a>
+
+        <nav class="nav-principale" aria-label="Menu principal">
+            <?= lien_menu('association.php', "L'Association", $pageCourante === 'association.php') ?>
+            <?= lien_menu('catalogue.php', 'Catalogue', !$dossierAdmin && in_array($pageCourante, ['catalogue.php', 'outil.php'])) ?>
+            <?= lien_menu('contact.php', 'Contact', $pageCourante === 'contact.php') ?>
+            <?php if ($u): /* Membre connecté */ ?>
+                <?= lien_menu('mes-emprunts.php', 'Mes emprunts', in_array($pageCourante, ['mes-emprunts.php', 'avis.php'])) ?>
+                <?= lien_menu('profil.php', 'Mon profil', $pageCourante === 'profil.php') ?>
+            <?php endif; ?>
+            <?php if (est_benevole()): /* Bénévole uniquement */ ?>
+                <?= lien_menu('admin/index.php', 'Administration', $dossierAdmin, 'lien-admin', $nbMessages) ?>
+            <?php endif; ?>
+        </nav>
+
+        <div class="compte">
+            <?php if ($u): ?>
+                <span class="bonjour">Bonjour, <strong><?= e($u['pseudo']) ?></strong>
+                    <?php if (est_benevole()): ?><span class="badge-benevole">Bénévole</span><?php endif; ?>
+                </span>
+                <form method="post" action="<?= e(url('deconnexion.php')) ?>">
+                    <?= csrf_champ() ?>
+                    <button class="btn btn-petit btn-contour">Déconnexion</button>
+                </form>
+            <?php else: ?>
+                <a class="btn btn-petit btn-contour" href="<?= e(url('connexion.php')) ?>">Connexion</a>
+                <a class="btn btn-petit" href="<?= e(url('inscription.php')) ?>">S'inscrire</a>
+            <?php endif; ?>
+        </div>
+    </div>
+</header>
+<main class="conteneur contenu">
+<?php afficher_flash(); ?>
