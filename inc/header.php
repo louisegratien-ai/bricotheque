@@ -50,8 +50,8 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
                     <button class="btn btn-petit btn-contour">Déconnexion</button>
                 </form>
             <?php else: ?>
-                <a class="btn btn-petit btn-contour" href="<?= e(url('connexion.php')) ?>">Connexion</a>
-                <a class="btn btn-petit" href="<?= e(url('inscription.php')) ?>">S'inscrire</a>
+                <a class="btn btn-petit btn-contour" href="<?= e(url('page/authentification/connexion.php')) ?>">Connexion</a>
+                <a class="btn btn-petit" href="<?= e(url('page/authentification/inscription.php')) ?>">S'inscrire</a>
             <?php endif; ?>
         </div>
     </div>

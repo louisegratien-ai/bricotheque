@@ -1,20 +1,8 @@
 <?php
-require_once __DIR__ . '/config.php';
 
+use JetBrains\PhpStorm\NoReturn;
 
-function db(): PDO
-{
-    static $pdo = null;
-    if ($pdo === null) {
-        $dsn = getenv('BRICO_DSN') ?: 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-        $pdo = new PDO($dsn, DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-        ]);
-    }
-    return $pdo;
-}
+require __DIR__ . '/../config/database.php';
 
 function requete(string $sql, array $params = []): PDOStatement
 {
@@ -30,19 +18,22 @@ function e($valeur): string
     return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
 }
 
+// Construit une adresse qui part de la racine du site : elle marche quelle que soit
+// la profondeur de la page (racine, admin/, page/authentification/...).
 function url(string $chemin = ''): string
 {
-    $base = (basename(dirname($_SERVER['SCRIPT_NAME'])) === 'admin') ? '../' : '';
-    return $base . $chemin;
+    return BASE_URL . ltrim($chemin, '/');
 }
 
+#[NoReturn]
 function redirect(string $chemin): void
 {
     header('Location: ' . $chemin);
-    exit;
+    exit();
 }
 
 
+#[NoReturn]
 function page_message(int $code, string $titrePage, string $texte, string $lien, string $libelleLien): void
 {
     http_response_code($code);
@@ -119,7 +110,7 @@ function exiger_connexion(): void
 {
     if (!user()) {
         flash('Connecte-toi pour accéder à cette page.', 'erreur');
-        redirect(url('connexion.php'));
+        redirect(url('page/authentification/connexion.php'));
     }
 }
 
@@ -307,41 +298,6 @@ function erreurs_reservation(int $membreId, array $outil, string $debut, string 
     }
     return $erreurs;
 }
-
-
-function erreurs_compte(string $pseudo, string $email, string $mdp, string $mdp2, ?int $membreId = null, bool $mdpObligatoire = true): array
-{
-    $erreurs = [];
-    $autre = $membreId ?? 0;
-
-    if ($pseudo === '') {
-        $erreurs['pseudo'] = 'Le pseudo est obligatoire.';
-    } elseif (!preg_match('/^[\p{L}0-9_-]{3,30}$/u', $pseudo)) {
-        $erreurs['pseudo'] = 'Le pseudo doit contenir de 3 à 30 caractères : lettres, chiffres, tiret ou tiret bas.';
-    } elseif (requete('SELECT COUNT(*) FROM membres WHERE pseudo = ? AND id <> ?', [$pseudo, $autre])->fetchColumn() > 0) {
-        $erreurs['pseudo'] = 'Ce pseudo est déjà utilisé, choisis-en un autre.';
-    }
-
-    if ($email === '') {
-        $erreurs['email'] = "L'adresse e-mail est obligatoire.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $erreurs['email'] = "L'adresse e-mail n'est pas valide (exemple : nom@domaine.fr).";
-    } elseif (requete('SELECT COUNT(*) FROM membres WHERE email = ? AND id <> ?', [$email, $autre])->fetchColumn() > 0) {
-        $erreurs['email'] = 'Un compte existe déjà avec cette adresse e-mail.';
-    }
-
-    if ($mdpObligatoire || $mdp !== '') {
-        if (mb_strlen($mdp) < 8) {
-            $erreurs['mdp'] = 'Le mot de passe doit contenir au moins 8 caractères.';
-        } elseif (!preg_match('/\d/', $mdp)) {
-            $erreurs['mdp'] = 'Le mot de passe doit contenir au moins un chiffre.';
-        } elseif ($mdp !== $mdp2) {
-            $erreurs['mdp2'] = 'Les deux mots de passe ne correspondent pas.';
-        }
-    }
-    return $erreurs;
-}
-
 
 function erreur_champ(array $erreurs, string $champ): string
 {

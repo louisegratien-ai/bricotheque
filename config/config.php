@@ -3,6 +3,11 @@ define('DB_HOST', 'localhost');
 define('DB_NAME', 'bricotheque');
 define('DB_USER', 'root');
 define('DB_PASS', '');
+
+// Adresse de la racine du site vue par le navigateur (http://localhost/bricotheque/).
+// À changer pour la mise en ligne, par exemple '/' si le site est à la racine du domaine.
+define('BASE_URL', '/bricotheque/');
+
 define('ASSO_ADRESSE', '12 rue Saint-Romain, Rouen');
 define('ASSO_TEL', '02 35 00 00 00');
 define('ASSO_TEL_NOTE', 'répondeur en dehors des permanences');

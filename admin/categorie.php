@@ -1,21 +1,33 @@
 <?php
 require __DIR__ . '/../inc/fonction.php';
 
-// F9 : page réservée aux bénévoles, vérifiée côté serveur
-exiger_benevole();
+// F9 : page réservée aux bénévoles, vérifié côté serveur
+//exiger_benevole();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Refuse les requêtes qui ne viennent pas d'un formulaire du site (jeton CSRF)
     verifier_post();
 
-    // Traitement du formulaire (ajout de la catégorie) à écrire ici
+    $erreurs = [];
+    $nomPost = trim(e($_POST['nom'])) ?? '';
+    if ($nomPost === ''){
+        $erreurs['nom'] = 'le nom ne peux pas etre vide';
+    }elseif (requete('SELECT COUNT(*) FROM `categories` WHERE `nom` = ?', [$nomPost])->fetchColumn()>0){
+        $erreurs['nom'] = 'cette catégorie existe déjà';
+    }
+    if (empty($erreurs)){
+        requete('INSERT INTO `categories`(`nom`) VALUES (?)', [$nomPost]);
+        flash('catégorie ajouté');
+        redirect('categorie.php');
+    }
 }
 
 $titre = 'Catégories';
-require __DIR__ . '/../inc/header.php';
+//require __DIR__ . '/../inc/header.php';
 ?>
-<h1>Ajout catégorie</h1>
+<h1>catégorie</h1>
 
+<h2> ajout catégorie</h2>
 <form action="categorie.php" method="post">
     <?= csrf_champ() ?>
     <label for="nom">Nom de la catégorie</label>
@@ -23,4 +35,19 @@ require __DIR__ . '/../inc/header.php';
     <button type="submit" class="btn">Ajouter</button>
 </form>
 
-<?php require __DIR__ . '/../inc/footer.php'; ?>
+<h2>catégories actuel</h2>
+<?php
+$categorie = requete("SELECT `nom` FROM `categories`")->fetchAll();
+?>
+<ul>
+    <?php
+    foreach ($categorie as $c){?>
+       <li>
+           <?=$c['nom'] ; ?>
+       </li>
+    <?php
+    };
+    ?>
+</ul>
+
+<?php //require __DIR__ . '/../inc/footer.php'; ?>

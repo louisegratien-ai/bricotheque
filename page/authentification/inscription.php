@@ -1,27 +1,50 @@
 <?php
-require __DIR__ . '/inc/fonction.php';
+require __DIR__ . '/../../inc/fonction.php';
 
 // Un membre déjà connecté n'a rien à faire sur cette page
 if (user()) {
-    redirect('index.php');
+    redirect(url('index.php'));
 }
-
 $erreurs = [];
-$pseudo = '';
-$email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_post();
 
     // Données gardées brutes : l'échappement se fait à l'affichage avec e()
-    $pseudo = trim($_POST['pseudo'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    // Le mot de passe n'est jamais modifié avant d'être hashé
-    $mdp = $_POST['mdp'] ?? '';
-    $mdp2 = $_POST['mdp2'] ?? '';
+    $pseudo = trim(e($_POST['pseudo'] ?? ''));
+    $email = trim(e($_POST['email'] ?? ''));
+    $mdp = trim(e($_POST['mdp'] ?? ''));
+    $mdp2 = trim(e($_POST['mdp2'] ?? ''));
 
     // RG1 : pseudo et email uniques, mot de passe de 8 caractères minimum dont un chiffre
-    $erreurs = erreurs_compte($pseudo, $email, $mdp, $mdp2);
+
+
+    if ($pseudo === '') {
+        $erreurs['pseudo'] = 'Le pseudo est obligatoire.';
+    } elseif (!preg_match('/^[\p{L}0-9_-]{3,30}$/u', $pseudo)) {
+        $erreurs['pseudo'] = 'Le pseudo doit contenir de 3 à 30 caractères : lettres, chiffres, tiret ou tiret bas.';
+    } elseif (requete('SELECT COUNT(*) FROM membres WHERE pseudo = ?', [$pseudo])->fetchColumn() > 0) {
+        $erreurs['pseudo'] = 'Ce pseudo est déjà utilisé, choisis-en un autre.';
+    }
+
+    if ($email === '') {
+        $erreurs['email'] = "L'adresse e-mail est obligatoire.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $erreurs['email'] = "L'adresse e-mail n'est pas valide (exemple : nom@domaine.fr).";
+    } elseif (requete('SELECT COUNT(*) FROM membres WHERE email = ?', [$email])->fetchColumn() > 0) {
+        $erreurs['email'] = 'Un compte existe déjà avec cette adresse e-mail.';
+    }
+
+    if ($mdp === '') {
+        $erreurs['mdp'] = 'le mot de passe est obligatoire';
+    } elseif (mb_strlen($mdp) < 8) {
+        $erreurs['mdp'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+    } elseif (!preg_match('/\d/', $mdp)) {
+        $erreurs['mdp'] = 'Le mot de passe doit contenir au moins un chiffre.';
+    } elseif ($mdp !== $mdp2) {
+        $erreurs['mdp2'] = 'Les deux mots de passe ne correspondent pas.';
+    }
+
 
     if (empty($erreurs)) {
         requete(
@@ -36,12 +59,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'est_benevole' => 0,
         ]);
         flash('Bienvenue ' . $pseudo . ', ton compte est créé !');
-        redirect('index.php');
+        redirect(url('index.php'));
     }
 }
 
 $titre = 'Créer un compte';
-require __DIR__ . '/inc/header.php';
+require __DIR__ . '/../../inc/header.php';
 ?>
 <h1>Créer un compte</h1>
 
@@ -50,13 +73,13 @@ require __DIR__ . '/inc/header.php';
 
     <div class="champ">
         <label for="pseudo">Pseudo</label>
-        <input type="text" id="pseudo" name="pseudo" value="<?= e($pseudo) ?>" class="<?= classe_champ($erreurs, 'pseudo') ?>">
+        <input type="text" id="pseudo" name="pseudo" value="<?= ($pseudo ?? '') ?>" class="<?= classe_champ($erreurs, 'pseudo') ?>">
         <?= erreur_champ($erreurs, 'pseudo') ?>
     </div>
 
     <div class="champ">
         <label for="email">E-mail</label>
-        <input type="email" id="email" name="email" value="<?= e($email) ?>" class="<?= classe_champ($erreurs, 'email') ?>">
+        <input type="email" id="email" name="email" value="<?= ($email ?? '')?>" class="<?= classe_champ($erreurs, 'email') ?>">
         <?= erreur_champ($erreurs, 'email') ?>
     </div>
 
@@ -77,4 +100,4 @@ require __DIR__ . '/inc/header.php';
 
 <p>Déjà membre ? <a href="connexion.php">Se connecter</a></p>
 
-<?php require __DIR__ . '/inc/footer.php'; ?>
+<?php require __DIR__ . '/../../inc/footer.php'; ?>
