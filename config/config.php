@@ -23,6 +23,7 @@ define('MAX_EMPRUNTS', 3);
 define('OUTILS_PAR_PAGE', 8);
 define('UPLOAD_DIR', __DIR__ . '/../uploads/');
 define('UPLOAD_MAX', 2 * 1024 * 1024);
+define('ETAT_AUTORISE', ['neuf', 'bon', 'usé']);
 date_default_timezone_set('Europe/Paris');
 
 if (session_status() === PHP_SESSION_NONE) {

@@ -51,7 +51,7 @@ if (empty($groupes)) {
                     <td><?= $o['categorie'] ?></td>
                     <td><?= $o['etat'] ?></td>
                     <td><?= $o['date_ajout'] ?></td>
-                    <td><a href="<?= e(url("supprimerOutil.php?id=" . $o['id']))?>"> supprimer </a><a href="<?= e(url("editerOutil.php?id=" . $o['id']))?>"> éditer </a></td>
+                    <td><a href="<?= e(url("admin/supprimerOutil.php?id=" . $o['id']))?>"> supprimer </a><a href="<?= e(url("admin/outilForm.php?id=" . $o['id']))?>"> éditer </a></td>
                 </tr>
                 <?php
             }
