@@ -12,3 +12,6 @@
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# CSS perso de Louise pour le dev (pas partagé)
+/css/perso-louise.css

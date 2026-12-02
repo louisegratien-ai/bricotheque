@@ -1,1 +1,72 @@
 <?php
+require __DIR__ . '/../inc/fonction.php';
+
+exiger_benevole();
+
+$outils = requete("SELECT `outils`.`id`, `outils`.`nom`, `outils`.`photo`, `outils`.`etat`, `outils`.`date_ajout`, `outils`.`retirer`, `categories`.`nom` AS `categorie`  
+                            FROM `outils` 
+                                INNER JOIN `categories`  
+                                    ON `outils`.`categories_id` = `categories`.`id` 
+                            ORDER BY `retirer`, `categorie`, `outils`.`nom` ")->fetchAll();
+
+$groupes = [];
+foreach ($outils as $o) {
+    if (!$o['retirer']) {
+        $groupes[$o['categorie']][] = $o;
+    } else {
+        $groupes['Retirés du catalogue'][] = $o;
+    }
+}
+$titre = 'outils';
+require __DIR__ . '/../inc/header.php';
+if (empty($groupes)) {
+    echo "aucun outils pour le moment";
+} else { ?>
+    <table>
+        <thead>
+        <tr>
+            <th> Photo</th>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Etat</th>
+            <th>Ajouté le</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php
+        foreach ($groupes as $categorie => $outils) {
+            ?>
+            <tr>
+                <th colspan="6">
+                    <?= $categorie ?>
+                </th>
+            </tr>
+            <?php
+            foreach ($outils as $o){
+                ?>
+                <tr>
+                    <td><img src="<?= photo_outil( $o['photo']) ?>" alt="<?= $o['nom'] ?>"></td>
+                    <td><?= $o['nom'] ?></td>
+                    <td><?= $o['categorie'] ?></td>
+                    <td><?= $o['etat'] ?></td>
+                    <td><?= $o['date_ajout'] ?></td>
+                    <td><a href="<?= e(url("supprimerOutil.php?id=" . $o['id']))?>"> supprimer </a><a href="<?= e(url("editerOutil.php?id=" . $o['id']))?>"> éditer </a></td>
+                </tr>
+                <?php
+            }
+            ?>
+            <?php
+        }
+
+        ?>
+
+        </tbody>
+    </table>
+    <?php
+}
+?>
+
+
+<?php
+require __DIR__ . '/../inc/footer.php';

@@ -19,6 +19,10 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
     <title><?= e(($titre ?? 'Accueil') . ' – La Bricothèque') ?></title>
     <link rel="icon" href="<?= e(url('img/logo.png')) ?>">
     <link rel="stylesheet" href="<?= e(url('css/style.css')) ?>">
+    <?php // CSS perso de dev de Louise (ignoré par git) : chargé seulement s'il existe ?>
+    <?php if (is_file(__DIR__ . '/../css/perso-louise.css')): ?>
+        <link rel="stylesheet" href="<?= e(url('css/perso-louise.css')) ?>">
+    <?php endif; ?>
 </head>
 <body>
 <header class="entete">
@@ -34,9 +38,6 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
             <?php if ($u): /* Membre connecté */ ?>
                 <?= lien_menu('mes-emprunts.php', 'Mes emprunts', in_array($pageCourante, ['mes-emprunts.php', 'avis.php'])) ?>
                 <?= lien_menu('profil.php', 'Mon profil', $pageCourante === 'profil.php') ?>
-            <?php endif; ?>
-            <?php if (est_benevole()): /* Bénévole uniquement */ ?>
-                <?= lien_menu('admin/index.php', 'Administration', $dossierAdmin, 'lien-admin', $nbMessages) ?>
             <?php endif; ?>
         </nav>
 
