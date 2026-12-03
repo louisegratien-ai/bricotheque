@@ -174,7 +174,7 @@ function outil_en_cours_emprunt(int $outilId): bool
 
 function photo_outil(?string $photo): string
 {
-    return $photo ? url('uploads/' . $photo) : url('img/outil-defaut.svg');
+    return $photo ? url('uploads/' . $photo) : url('uploads/placeholder-outil.png');
 }
 
 
