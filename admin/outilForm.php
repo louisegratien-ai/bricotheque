@@ -3,10 +3,20 @@ require __DIR__ . '/../inc/fonction.php';
 
 exiger_benevole();
 
-// L'id sert de value aux options de la liste déroulante, le nom de texte affiché
+$id = (int)($_GET['id'] ?? 0);
+if ($id !== 0){
+    $outils = requete('SELECT `nom`, `description`, `etat`, `categories_id`, `photo` FROM `outils` WHERE `id` = (?)', [$id])->fetch();
+    if (!$outils) {
+        flash("cet outil n'existe pas", 'erreur');
+        redirect(url('admin/outils.php'));
+    }
+
+}
+
+
 $categorie = requete("SELECT `id`, `nom` FROM `categories` ORDER BY `nom`")->fetchAll();
 $erreurs = [];
-if ($_SERVER['REQUEST_METHOD'] == 'POST'){
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     verifier_post();
     $nom = trim(e($_POST['nom'] ?? ''));
     $description = trim(e($_POST['description'] ?? ''));
@@ -24,29 +34,30 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST'){
     } elseif (!in_array($categorieId, $categorieIdExiste)) {
         $erreurs['categorie'] = 'la categorie doit correspondre a une existante';
     }
-    if ($etat === ''){
+    if ($etat === '') {
         $erreurs['etat'] = "l'etat est obligatoire";
-    } elseif (!in_array($etat, ETAT_AUTORISE)){
+    } elseif (!in_array($etat, ETAT_AUTORISE)) {
         $erreurs['etat'] = "l'etat doit correspondre a un existant";
     }
-    if(empty($erreurs)){
+    if (empty($erreurs)) {
         $fichier = $_FILES['photo'] ?? '';
-        if ($fichier !== ''){
+        if ($fichier !== '') {
             $erreursPhoto = null;
             $photo = enregistrer_photo($fichier, $erreursPhoto);
-            if ($erreursPhoto !== null){
+            if ($erreursPhoto !== null) {
                 $erreurs['photo'] = $erreursPhoto;
-            }elseif ($photo === null){
+            } elseif ($photo === null) {
                 $erreurs['photo'] = 'la photo est obligatoire';
             }
-        }else {
+        } else {
             $erreurs['photo'] = 'ne pas touché a la photo';
         }
-        if (empty($erreurs)){
+        if (empty($erreurs)) {
             requete('INSERT INTO `outils` (nom, photo, description, etat, date_ajout, categories_id) VALUES (?,?,?,?,?,?)',
-                ([$nom, $photo, $description, $etat, date('Y-m-d'), $categorieId]));
+                    ([$nom, $photo, $description, $etat, date('Y-m-d'), $categorieId]));
             flash("l'outil $nom a bien été ajouté");
             redirect(url('admin/outils.php'));
+
         }
     }
 }
@@ -54,56 +65,59 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST'){
 $titre = 'Ajouter un outil';
 require __DIR__ . '/../inc/header.php';
 ?>
-<h1>Ajouter un outil</h1>
+    <h1>Ajouter un outil</h1>
 
-<p><a href="<?= e(url('admin/outils.php')) ?>">← Retour à la liste</a></p>
+    <p><a href="<?= e(url('admin/outils.php')) ?>">← Retour à la liste</a></p>
 
-<form method="post" action="outilForm.php" enctype="multipart/form-data">
-    <?= csrf_champ() ?>
+    <form method="post" action="outilForm.php" enctype="multipart/form-data">
+        <?= csrf_champ() ?>
 
-    <div class="champ">
-        <label for="nom">Nom de l'outil</label>
-        <input type="text" id="nom" name="nom" value="<?= $nom ?? '' ?>" class="<?= classe_champ($erreurs, 'nom') ?>">
-        <?= erreur_champ($erreurs, 'nom') ?>
-    </div>
+        <div class="champ">
+            <label for="nom">Nom de l'outil</label>
+            <input type="text" id="nom" name="nom" value="<?= $nom ?? '' ?>"
+                   class="<?= classe_champ($erreurs, 'nom') ?>">
+            <?= erreur_champ($erreurs, 'nom') ?>
+        </div>
 
-    <div class="champ">
-        <label for="description">Description</label>
-        <!-- Pas d'attribut value pour un textarea : le texte se met entre les balises (sans espace autour) -->
-        <textarea id="description" name="description" class="<?= classe_champ($erreurs, 'description') ?>"><?= $description ?? '' ?></textarea>
-        <?= erreur_champ($erreurs, 'description') ?>
-    </div>
+        <div class="champ">
+            <label for="description">Description</label>
+            <!-- Pas d'attribut value pour un textarea : le texte se met entre les balises (sans espace autour) -->
+            <textarea id="description" name="description"
+                      class="<?= classe_champ($erreurs, 'description') ?>"><?= $description ?? '' ?></textarea>
+            <?= erreur_champ($erreurs, 'description') ?>
+        </div>
 
-    <div class="champ">
-        <label for="categorie">Catégorie</label>
-        <select id="categorie" name="categorie" class="<?= classe_champ($erreurs, 'categorie') ?>">
-            <option value="">-- Choisir une catégorie --</option>
-            <?php foreach ($categorie as $c): ?>
-                <option value="<?= $c['id'] ?>" <?= $c['id'] == ($categorieId ?? '') ? 'selected' : '' ?>><?= $c['nom'] ?></option>
-            <?php endforeach; ?>
-        </select>
-        <?= erreur_champ($erreurs, 'categorie') ?>
-    </div>
+        <div class="champ">
+            <label for="categorie">Catégorie</label>
+            <select id="categorie" name="categorie" class="<?= classe_champ($erreurs, 'categorie') ?>">
+                <option value="">-- Choisir une catégorie --</option>
+                <?php foreach ($categorie as $c): ?>
+                    <option value="<?= $c['id'] ?>" <?= $c['id'] == ($categorieId ?? '') ? 'selected' : '' ?>><?= $c['nom'] ?></option>
+                <?php endforeach; ?>
+            </select>
+            <?= erreur_champ($erreurs, 'categorie') ?>
+        </div>
 
-    <div class="champ">
-        <label for="etat">État</label>
-        <select id="etat" name="etat" class="<?= classe_champ($erreurs, 'etat') ?>">
-            <option value="">-- Choisir un état --</option>
-            <?php foreach (ETAT_AUTORISE as $etatPossible): ?>
-                <option value="<?= $etatPossible ?>" <?= $etatPossible === ($etat ?? '') ? 'selected' : '' ?>><?= ucfirst($etatPossible) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <?= erreur_champ($erreurs, 'etat') ?>
-    </div>
+        <div class="champ">
+            <label for="etat">État</label>
+            <select id="etat" name="etat" class="<?= classe_champ($erreurs, 'etat') ?>">
+                <option value="">-- Choisir un état --</option>
+                <?php foreach (ETAT_AUTORISE as $etatPossible): ?>
+                    <option value="<?= $etatPossible ?>" <?= $etatPossible === ($etat ?? '') ? 'selected' : '' ?>><?= ucfirst($etatPossible) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <?= erreur_champ($erreurs, 'etat') ?>
+        </div>
 
-    <div class="champ">
-        <label for="photo">Photo (JPG, PNG ou WebP, 2 Mo maximum)</label>
-        <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" class="<?= classe_champ($erreurs, 'photo') ?>">
-        <?= erreur_champ($erreurs, 'photo') ?>
-    </div>
+        <div class="champ">
+            <label for="photo">Photo (JPG, PNG ou WebP, 2 Mo maximum)</label>
+            <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"
+                   class="<?= classe_champ($erreurs, 'photo') ?>">
+            <?= erreur_champ($erreurs, 'photo') ?>
+        </div>
 
-    <button type="submit" class="btn">Ajouter l'outil</button>
-</form>
+        <button type="submit" class="btn">Ajouter l'outil</button>
+    </form>
 
 <?php
 require __DIR__ . '/../inc/footer.php';

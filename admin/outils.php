@@ -51,7 +51,17 @@ if (empty($groupes)) {
                     <td><?= $o['categorie'] ?></td>
                     <td><?= $o['etat'] ?></td>
                     <td><?= $o['date_ajout'] ?></td>
-                    <td><a href="<?= e(url("admin/supprimerOutil.php?id=" . $o['id']))?>"> supprimer </a><a href="<?= e(url("admin/outilForm.php?id=" . $o['id']))?>"> éditer </a></td>
+                    <td>
+                        <a href="<?= e(url('admin/outilForm.php?id=' . $o['id'])) ?>">éditer</a>
+                        <?php if (!$o['retirer']): ?>
+                            <?php // Retrait = modification de la base : formulaire en POST, jamais un simple lien ?>
+                            <form method="post" action="<?= e(url('admin/retirerOutil.php')) ?>">
+                                <?= csrf_champ() ?>
+                                <input type="hidden" name="id" value="<?= $o['id'] ?>">
+                                <button type="submit">Retirer</button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
                 </tr>
                 <?php
             }

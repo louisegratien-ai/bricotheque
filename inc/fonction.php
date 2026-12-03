@@ -131,7 +131,7 @@ function flash(string $message, string $type = 'succes'): void
 function afficher_flash(): void
 {
     foreach ($_SESSION['flash'] ?? [] as $f) {
-        echo '<p class="alerte alerte-' . e($f['type']) . '" role="status">' . e($f['message']) . '</p>';
+        echo '<p class="alerte alerte-' . $f['type'] . '" role="status">' . $f['message'] . '</p>';
     }
     unset($_SESSION['flash']);
 }
