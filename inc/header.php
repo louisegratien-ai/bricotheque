@@ -16,7 +16,8 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e(($titre ?? 'Accueil') . ' – La Bricothèque') ?></title>
+    <?php // $titre n'est pas réechappé : il vient soit d'un texte fixe, soit de la base (déjà échappé à l'entrée) ?>
+    <title><?= ($titre ?? 'Accueil') . ' – La Bricothèque' ?></title>
     <link rel="icon" href="<?= e(url('img/logo.png')) ?>">
     <link rel="stylesheet" href="<?= e(url('css/style.css')) ?>">
     <?php // CSS perso de dev de Louise (ignoré par git) : chargé seulement s'il existe ?>

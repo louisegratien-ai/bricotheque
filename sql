@@ -112,6 +112,28 @@ CREATE TABLE IF NOT EXISTS `bricotheque`.`avis` (
 ENGINE = InnoDB;
 
 
+-- -----------------------------------------------------
+-- Table `bricotheque`.`messages`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`messages` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `nom` VARCHAR(255) NOT NULL,
+  `email` VARCHAR(255) NOT NULL,
+  `sujet` VARCHAR(255) NOT NULL,
+  `contenu` TEXT NOT NULL,
+  `date_envoi` DATETIME NOT NULL,
+  `traite` TINYINT NOT NULL DEFAULT 0,
+  `membres_id` INT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `fk_messages_membres1_idx` (`membres_id` ASC),
+  CONSTRAINT `fk_messages_membres1`
+    FOREIGN KEY (`membres_id`)
+    REFERENCES `bricotheque`.`membres` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
