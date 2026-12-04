@@ -1,7 +1,11 @@
+/* Palette limitée à 3 couleurs :
+   - vert : identité du site (titres, liens, menus, « disponible », « en cours », « rendu ») ;
+   - orange : accent (boutons, « en attente », usure) ;
+   - rouge : erreurs, retards et actions dangereuses.
+   Tout le reste est du blanc, du gris, ou une teinte claire ou foncée de ces 3 couleurs. */
 :root {
     color-scheme: light;
     --vert: #1f5c3d;
-    --vert-fonce: #143f29;
     --vert-clair: #eef3ef;
     --orange: #f07f13;
     --orange-fonce: #c8640b;
@@ -16,11 +20,9 @@
     --photo: #fff;
     --bordure: #d5ddd8;
     --bordure-legere: #e6ece8;
-    --succes: #23884f;
-    --succes-fond: #e3f4e9;
-    --succes-texte: #1d6b3e;
-    --info-fond: #e3f0fb;
-    --info-texte: #1f5f99;
+    --succes: #1f5c3d;
+    --succes-fond: #dcefe6;
+    --succes-texte: #1f5c3d;
     --attente-fond: #fff2e0;
     --neutre-fond: #eceeed;
     --erreur-fond: #fbe9e7;
@@ -36,7 +38,6 @@
 :root[data-theme="sombre"] {
     color-scheme: dark;
     --vert: #2c7a52;
-    --vert-fonce: #0f1914;
     --vert-clair: #213229;
     --orange: #f08a24;
     --orange-fonce: #d06d0f;
@@ -51,11 +52,9 @@
     --photo: #f4f4f1;
     --bordure: #3b4b43;
     --bordure-legere: #2a3831;
-    --succes: #45c482;
+    --succes: #86d4a8;
     --succes-fond: #173827;
-    --succes-texte: #8fe0b0;
-    --info-fond: #172c40;
-    --info-texte: #8cc4f5;
+    --succes-texte: #a8e0bf;
     --attente-fond: #3a2a14;
     --neutre-fond: #2a3330;
     --erreur-fond: #3b1d1a;
@@ -286,7 +285,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--o
 
 .statut { font-weight: 700; font-size: .85rem; padding: .15rem .6rem; border-radius: 999px; }
 .statut-en_attente { background: var(--attente-fond); color: var(--orange-fonce); }
-.statut-en_cours   { background: var(--info-fond); color: var(--info-texte); }
+.statut-en_cours   { background: var(--vert); color: #fff; }
 .statut-rendu      { background: var(--succes-fond); color: var(--succes-texte); }
 .statut-annule     { background: var(--neutre-fond); color: var(--gris); }
 
@@ -368,8 +367,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--o
 .pagination .actif { background: var(--vert); color: #fff; border-color: var(--lien); }
 
 .etat { display: inline-block; margin-left: .6rem; font-size: .85rem; font-weight: 700; padding: .1rem .6rem; border-radius: 999px; }
-.etat-neuf { background: var(--succes-fond); color: var(--succes-texte); }
-.etat-bon  { background: var(--info-fond); color: var(--info-texte); }
+.etat-neuf { background: var(--vert); color: #fff; }
+.etat-bon  { background: var(--succes-fond); color: var(--succes-texte); }
 .etat-usé  { background: var(--attente-fond); color: var(--orange-fonce); }
 .tableau .etat { margin-left: 0; }
 
