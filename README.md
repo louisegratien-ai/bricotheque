@@ -34,8 +34,8 @@ Mot de passe identique pour tous les comptes : **`Brico2026`**
 |---|---|---|
 | Bénévole | `marc@exemple.fr` | l'administration (voir ci-dessous) |
 | Membre | `camille@exemple.fr` | a un emprunt **en retard** : ne peut plus réserver (RG7) |
-| Membre | `yanis@exemple.fr` | un emprunt en cours et une demande en attente |
-| Membre | `lucie@exemple.fr` | une demande en attente |
+| Membre | `yanis@exemple.fr` | un emprunt en cours (retour prévu le 05/12/2026 : il apparaît en retard après cette date) et une demande en attente |
+| Membre | `lucie@exemple.fr` | une demande en attente ; peut encore réserver (pour tester une réservation) |
 
 ## Accès à l'administration
 
@@ -44,6 +44,12 @@ Se connecter avec le compte bénévole, puis aller sur <http://localhost/bricoth
 Aucun lien public ne mène à l'administration, volontairement. Un visiteur ou un membre qui tape cette adresse voit la même page « Page introuvable » qu'une adresse inexistante : il ne peut pas deviner que l'administration existe. La protection elle-même est faite côté serveur, en haut de chaque page d'administration (`exiger_benevole()`).
 
 Les comptes bénévoles sont attribués par l'association : on ne peut pas le devenir en s'inscrivant. Pour donner ce rôle à un membre, passer sa colonne `est_benevole` à 1 dans phpMyAdmin.
+
+## Menus selon le profil
+
+- **Visiteur** : L'association, Catalogue, Contact, et les boutons Connexion et S'inscrire.
+- **Membre** : en plus, Mes emprunts et Mon profil, son pseudo (« Bonjour, … ») et le bouton Déconnexion.
+- **Bénévole** : sur le site, le menu du membre avec le badge « Bénévole » ; dans l'administration, le menu de gestion (Accueil, Emprunts, Outils, Catégories, Membres, Messages) sous le bandeau « Mode gestion ».
 
 ## Fonctionnalités obligatoires
 

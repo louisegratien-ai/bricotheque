@@ -15,8 +15,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Échappement à l'entrée (méthode du projet) : les valeurs sont échappées dès leur réception
     $pseudo = trim(e($_POST['pseudo'] ?? ''));
     $email = trim(e($_POST['email'] ?? ''));
-    $mdp = trim(e($_POST['mdp'] ?? ''));
-    $mdp2 = trim(e($_POST['mdp2'] ?? ''));
+    // Pas de trim() sur le mot de passe : un espace en fait partie, et la connexion ne le retire pas
+    $mdp = e($_POST['mdp'] ?? '');
+    $mdp2 = e($_POST['mdp2'] ?? '');
 
     // RG1 : pseudo et email uniques, mot de passe de 8 caractères minimum dont un chiffre
 

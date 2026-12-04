@@ -11,7 +11,7 @@ require __DIR__ . '/inc/header.php';
 <section class="hero">
     <img src="<?= e(url('img/atelier-jardin.jpg')) ?>" alt="Atelier de jardinage de La Bricothèque : outils suspendus, établi et brouette" class="hero-image" width="1400" height="788">
     <div class="hero-texte">
-        <h1>Empruntez plutôt qu'acheter !</h1>
+        <h1>Emprunte plutôt qu'acheter !</h1>
         <p>La Bricothèque est une association de quartier qui prête des outils de bricolage
            et de jardinage à ses adhérents. Perceuse, ponceuse, échelle… pourquoi acheter
            un outil qui servira deux fois par an ?</p>

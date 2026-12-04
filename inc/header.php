@@ -33,7 +33,7 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
     <link rel="icon" href="<?= e(url('img/logo.png')) ?>">
     <link rel="stylesheet" href="<?= e(url('css/style.css')) ?>">
 </head>
-<body class="<?= $modeGestion ? 'bricadmin' : '' ?>">
+<body class="<?= $modeGestion ? 'gestion' : '' ?>">
 <?php if ($modeGestion): ?>
     <div class="bandeau-gestion"><div class="conteneur">🔧 Mode gestion – espace des bénévoles</div></div>
 <?php endif; ?>
@@ -45,7 +45,7 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
 
         <?php if ($modeGestion): ?>
             <nav class="nav-principale" aria-label="Menu de gestion">
-                <?php // Liens affichés aux seuls bénévoles (la page 403 passe aussi par ce header) ?>
+                <?php // Double vérification : ces liens ne s'affichent qu'aux bénévoles ?>
                 <?php if ($benevole): ?>
                     <?= lien_menu('admin/index.php', 'Accueil', $pageCourante === 'index.php') ?>
                     <?= lien_menu('admin/emprunts.php', 'Emprunts', $pageCourante === 'emprunts.php') ?>
@@ -84,8 +84,10 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
                 <?php if ($modeGestion): ?>
                     <a class="btn btn-petit btn-contour" href="<?= e(url('index.php')) ?>">Voir le site</a>
                 <?php endif; ?>
-                <span class="bonjour">Bonjour, <strong><?= e($u['pseudo']) ?></strong>
-                    <?php if ($benevole): ?><span class="badge-benevole">Bénévole</span><?php endif; ?>
+                <?php // F5 : le membre est accueilli par son pseudo sur toutes les pages (déjà échappé à l'entrée) ?>
+                <span class="bonjour">Bonjour, <strong><?= $u['pseudo'] ?></strong>
+                    <?php // Badge sur le site public ; dans l'admin, le bandeau « Mode gestion » suffit ?>
+                    <?php if ($benevole && !$modeGestion): ?><span class="badge-benevole">Bénévole</span><?php endif; ?>
                 </span>
                 <form method="post" action="<?= e(url('page/authentification/deconnexion.php')) ?>">
                     <?= csrf_champ() ?>

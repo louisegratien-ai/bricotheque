@@ -116,6 +116,7 @@ h1, h2, h3 { color: var(--titre); line-height: 1.2; }
 .compte { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .bonjour { color: var(--gris); }
 .bonjour strong { color: var(--lien); }
+.badge-benevole { margin-left: .3rem; padding: .1rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--attente-fond); color: var(--orange-fonce); }
 
 .btn {
     display: inline-block;
@@ -353,7 +354,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--o
 .recherche { display: flex; gap: .6rem; margin: 1rem 0; flex-wrap: wrap; }
 .recherche input { flex: 1; min-width: 200px; margin: 0; }
 
-.pagination { display: flex; justify-content: center; gap: .4rem; margin: 1rem 0 2rem; }
+.pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 1rem 0 2rem; }
 .pagination a, .pagination span {
     min-width: 2.4rem;
     text-align: center;
@@ -430,7 +431,6 @@ select { cursor: pointer; }
 .entete-inner { gap: 1rem; }
 .nav-principale { gap: .1rem; }
 .nav-principale a { padding: .4rem .7rem; }
-@media (max-width: 1320px) { .bonjour { display: none; } }
 
 .bascule-theme { margin: 0; }
 .bascule-theme button {

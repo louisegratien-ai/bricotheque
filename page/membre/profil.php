@@ -16,8 +16,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Échappement à l'entrée (méthode du projet), comme dans l'inscription et la connexion
     $pseudo   = trim(e($_POST['pseudo'] ?? ''));
     $email    = trim(e($_POST['email'] ?? ''));
-    $nouveau  = trim(e($_POST['mdp'] ?? ''));
-    $nouveau2 = trim(e($_POST['mdp2'] ?? ''));
+    // Pas de trim() sur le mot de passe, comme à l'inscription et à la connexion
+    $nouveau  = e($_POST['mdp'] ?? '');
+    $nouveau2 = e($_POST['mdp2'] ?? '');
 
     // Vérifie le mot de passe actuel (comparé au hash enregistré)
     if (!password_verify(e($_POST['ancien'] ?? ''), $membre['mdp'])) {
