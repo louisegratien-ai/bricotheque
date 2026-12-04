@@ -1,3 +1,6 @@
+<?php
+// Carte d'un outil (catalogue, accueil, page association). À inclure dans une boucle qui définit $outil.
+?>
 <article class="carte-outil">
     <a href="<?= e(url('page/catalogue/outil.php?id=' . $outil['id'])) ?>">
         <img src="<?= e(photo_outil($outil['photo'])) ?>" alt="<?= $outil['nom'] ?>" loading="lazy">

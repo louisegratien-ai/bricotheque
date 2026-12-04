@@ -1,4 +1,6 @@
 <?php
+// En-tête commun à toutes les pages : <head>, logo, menu (public ou gestion), compte et bascule de thème.
+// Avant de l'inclure, la page définit $titre (titre de l'onglet).
 require_once __DIR__ . '/fonction.php';
 require_once __DIR__ . '/icones.php';
 $theme = theme_actuel();
@@ -13,6 +15,7 @@ $benevole = est_benevole();
 $modeGestion = $dossierAdmin && $benevole;
 $nbMessages = $benevole ? nb_messages_a_traiter() : 0;
 
+// Lien du menu : classe « actif » sur la page en cours, pastille éventuelle (messages à traiter).
 function lien_menu(string $chemin, string $libelle, bool $actif, string $classe = '', int $compteur = 0): string
 {
     $pastille = $compteur > 0 ? ' <span class="pastille" title="Messages à traiter">' . $compteur . '</span>' : '';

@@ -1,8 +1,11 @@
 <?php
+// Administration – liste des membres (O5) : nombre d'emprunts, emprunts en cours et retards de chacun.
 require_once __DIR__ . '/../inc/fonction.php';
 exiger_benevole();
 $titre = 'Membres';
 
+// COUNT(CASE ...) ne compte que les emprunts qui remplissent la condition ;
+// le LEFT JOIN garde aussi les membres qui n'ont jamais emprunté
 $membres = requete("SELECT m.id, m.pseudo, m.email, m.date_inscription, m.est_benevole,
                            COUNT(CASE WHEN em.statut IN ('en_cours', 'rendu') THEN 1 END) AS nb_emprunts,
                            COUNT(CASE WHEN em.statut = 'en_cours' THEN 1 END) AS nb_en_cours,

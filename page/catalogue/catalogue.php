@@ -1,4 +1,6 @@
 <?php
+// Catalogue (F2) : outils au catalogue avec photo, nom, catégorie et disponibilité.
+// Filtre par catégorie (F2), recherche par nom (O1) et pagination par 8 outils (O2).
 require __DIR__ . '/../../inc/fonction.php';
 $titre = 'Catalogue';
 
@@ -11,6 +13,7 @@ $q     = e($recherche);
 $page  = max(1, (int) ($_GET['page'] ?? 1));
 
 
+// Conditions ajoutées à la requête selon le filtre et la recherche (valeurs passées en paramètres)
 $conditions = '';
 $params = [];
 if ($catId) {
@@ -23,6 +26,7 @@ if ($q !== '') {
 }
 
 
+// Nombre total d'outils trouvés, pour calculer le nombre de pages
 $total   = (int) requete('SELECT COUNT(*) FROM outils o WHERE o.retirer = 0' . $conditions, $params)->fetchColumn();
 $nbPages = max(1, (int) ceil($total / OUTILS_PAR_PAGE));
 $page    = min($page, $nbPages);
@@ -31,6 +35,7 @@ $offset  = ($page - 1) * OUTILS_PAR_PAGE;
 $outils = requete(sql_outils() . $conditions . ' ORDER BY o.nom LIMIT ' . OUTILS_PAR_PAGE . ' OFFSET ' . $offset, $params)->fetchAll();
 
 
+// Paramètres à garder dans les liens de pagination
 $garder = array_filter(['cat' => $catId, 'q' => $recherche]);
 
 require __DIR__ . '/../../inc/header.php';

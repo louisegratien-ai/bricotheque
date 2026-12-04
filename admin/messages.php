@@ -1,10 +1,12 @@
 <?php
+// Administration – messages reçus par le formulaire de contact, à traiter ou déjà traités.
 require_once __DIR__ . '/../inc/fonction.php';
 exiger_benevole();
 $titre = 'Messages';
 
 $filtre = ($_GET['filtre'] ?? '') === 'traites' ? 'traites' : 'a_traiter';
 
+// Marquer un message comme traité, ou le remettre à traiter
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_post();
     $traite = ($_POST['action'] ?? '') === 'traiter' ? 1 : 0;
@@ -14,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(url('admin/messages.php?filtre=' . $filtre));
 }
 
+// Messages de l'onglet choisi, du plus récent au plus ancien
 $messages = requete('SELECT ms.* FROM messages ms
                      WHERE ms.traite = ? ORDER BY ms.date_envoi DESC', [$filtre === 'traites' ? 1 : 0])->fetchAll();
 $nbATraiter = nb_messages_a_traiter();

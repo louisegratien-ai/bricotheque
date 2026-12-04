@@ -1,8 +1,11 @@
 <?php
+// Administration – gestion des emprunts (F11) et des retards (F12) : valider une demande quand l'outil
+// est remis, refuser une demande, enregistrer un retour. Les retards ressortent en premier, avec leur nombre de jours.
 require_once __DIR__ . '/../inc/fonction.php';
 exiger_benevole();
 $titre = 'Gérer les emprunts';
 
+// Filtres de la liste (onglets)
 $onglets = [
     'actifs'     => 'À traiter',
     'en_attente' => 'En attente',
@@ -13,6 +16,8 @@ $onglets = [
 ];
 $filtre = array_key_exists($_GET['filtre'] ?? '', $onglets) ? $_GET['filtre'] : 'actifs';
 
+// Actions sur un emprunt (formulaires POST avec jeton CSRF). Chaque action vérifie le statut actuel :
+// on ne valide qu'une demande en attente, on n'enregistre le retour que d'un emprunt en cours.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_post();
     $em = requete('SELECT em.*, o.nom AS outil FROM emprunts em JOIN outils o ON o.id = em.outils_id WHERE em.id = ?',
@@ -22,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$em) {
         flash('Emprunt introuvable.', 'erreur');
     } elseif ($action === 'valider' && $em['statut'] === 'en_attente') {
+        // Impossible de remettre l'outil s'il est encore chez un autre membre
         if (outil_en_cours_emprunt((int) $em['outils_id'])) {
             flash('Impossible de valider : « ' . $em['outil'] . ' » n\'est pas encore revenu au local.', 'erreur');
         } else {
@@ -40,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(url('admin/emprunts.php?filtre=' . $filtre));
 }
 
+// Condition SQL de chaque onglet
 $conditions = [
     'actifs'     => "WHERE em.statut IN ('en_attente', 'en_cours')",
     'en_attente' => "WHERE em.statut = 'en_attente'",
@@ -57,6 +64,7 @@ $emprunts = requete("SELECT em.*, o.nom AS outil, o.retirer, m.pseudo, m.email
                      {$conditions[$filtre]}
                      ORDER BY em.date_retour_prevue", $params)->fetchAll();
 
+// Les retards les plus importants en premier (F12)
 usort($emprunts, fn($a, $b) => jours_retard($b) <=> jours_retard($a));
 
 require __DIR__ . '/../inc/header.php';

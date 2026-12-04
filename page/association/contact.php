@@ -1,4 +1,6 @@
 <?php
+// Page contact (en plus du cahier des charges) : coordonnées et formulaire. Les messages sont enregistrés
+// dans la table messages, que les bénévoles lisent dans admin/messages.php.
 require __DIR__ . '/../../inc/fonction.php';
 $titre = 'Contact';
 
@@ -14,6 +16,7 @@ $erreurs = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_post();
 
+    // Champ piège invisible : un humain le laisse vide, un robot le remplit, et son message est ignoré
     if (($_POST['site_web'] ?? '') !== '') {
         redirect(url('page/association/contact.php'));
     }

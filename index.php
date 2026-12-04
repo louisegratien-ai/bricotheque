@@ -1,7 +1,9 @@
 <?php
+// Accueil (F1) : présentation de l'association et outils récemment ajoutés au catalogue.
 require __DIR__ . '/inc/fonction.php';
 $titre = 'Accueil';
 
+// Les 3 outils les plus récemment ajoutés, mis en avant
 $vedettes = db()->query(sql_outils() . ' ORDER BY o.date_ajout DESC, o.id DESC LIMIT 3')->fetchAll();
 
 require __DIR__ . '/inc/header.php';

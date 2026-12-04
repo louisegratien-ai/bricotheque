@@ -1,4 +1,6 @@
 <?php
+// Administration – formulaire d'un outil (F10). Sans id : ajout d'un outil avec sa photo (RG10).
+// Avec ?id= dans l'adresse : chargement de l'outil à modifier.
 require __DIR__ . '/../inc/fonction.php';
 
 exiger_benevole();
@@ -21,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $nom = trim(e($_POST['nom'] ?? ''));
     $description = trim(e($_POST['description'] ?? ''));
     $categorieId = trim(e($_POST['categorie'] ?? ''));
+    // La catégorie et l'état doivent faire partie des valeurs existantes : une liste déroulante se trafique
     $categorieIdExiste = array_column($categorie, 'id');
     $etat = trim(e($_POST['etat'] ?? ''));
     if ($nom === '') {
@@ -39,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     } elseif (!in_array($etat, ETAT_AUTORISE)) {
         $erreurs['etat'] = "l'etat doit correspondre a un existant";
     }
+    // Photo traitée seulement si le reste est valide, pour ne pas garder de fichier inutile
     if (empty($erreurs)) {
         $fichier = $_FILES['photo'] ?? '';
         if ($fichier !== '') {

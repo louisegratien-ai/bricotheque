@@ -1,3 +1,6 @@
+<?php
+// Pied de page commun : navigation, permanences, adresse et contact. Ferme le <main> ouvert par header.php.
+?>
 </main>
 <footer class="pied">
     <div class="conteneur pied-inner">

@@ -1,4 +1,6 @@
 <?php
+// Mon profil (O3) : modifier son pseudo, son e-mail ou son mot de passe.
+// Le mot de passe actuel est demandé pour enregistrer. Laisser le nouveau vide permet de garder l'ancien.
 require __DIR__ . '/../../inc/fonction.php';
 exiger_connexion();
 $titre = 'Mon profil';
@@ -17,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nouveau  = trim(e($_POST['mdp'] ?? ''));
     $nouveau2 = trim(e($_POST['mdp2'] ?? ''));
 
+    // Vérifie le mot de passe actuel (comparé au hash enregistré)
     if (!password_verify(e($_POST['ancien'] ?? ''), $membre['mdp'])) {
         $erreurs['ancien'] = 'Ton mot de passe actuel est incorrect.';
     }

@@ -1,8 +1,12 @@
 <?php
+// Mes emprunts (F7) : demandes en attente, emprunts en cours et historique, avec statut et retards bien visibles.
+// Annulation d'une demande tant qu'elle n'est pas validée (F8).
 require __DIR__ . '/../../inc/fonction.php';
 exiger_connexion();
 $titre = 'Mes emprunts';
 
+// F8 : annulation, seulement si la demande appartient au membre et est encore « en attente »
+// (conditions dans le WHERE : impossible d'annuler la demande d'un autre ou une demande déjà validée)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_post();
     $req = requete("UPDATE emprunts SET statut = 'annule' WHERE id = ? AND membres_id = ? AND statut = 'en_attente'",
@@ -15,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(url('page/membre/mes-emprunts.php'));
 }
 
+// Tous les emprunts du membre, avec le nom de l'outil et l'avis éventuel
 $emprunts = requete("SELECT em.*, o.nom AS outil, o.retirer, a.id AS avis_id, a.note
                      FROM emprunts em
                      JOIN outils o     ON o.id = em.outils_id
@@ -22,6 +27,7 @@ $emprunts = requete("SELECT em.*, o.nom AS outil, o.retirer, a.id AS avis_id, a.
                      WHERE em.membres_id = ?
                      ORDER BY em.date_demande DESC", [user()['id']])->fetchAll();
 
+// Séparation entre « en cours / en attente » et « historique », et repérage des retards
 $actifs = array_filter($emprunts, fn($em) => in_array($em['statut'], ['en_attente', 'en_cours']));
 $passes = array_filter($emprunts, fn($em) => in_array($em['statut'], ['rendu', 'annule']));
 $enRetard = array_filter($actifs, fn($em) => jours_retard($em) > 0);
@@ -61,6 +67,7 @@ require __DIR__ . '/../../inc/header.php';
                 <td><?= badge_statut($em) ?></td>
                 <td class="actions">
                     <?php if ($em['statut'] === 'en_attente'): ?>
+                        <?php // Confirmation avec l'attribut HTML popover : une fenêtre de confirmation sans JavaScript ?>
                         <button class="btn btn-petit btn-danger" popovertarget="annuler-<?= (int) $em['id'] ?>">Annuler</button>
                         <div id="annuler-<?= (int) $em['id'] ?>" popover class="popup">
                             <p>Annuler la réservation de <strong><?= $em['outil'] ?></strong> ?</p>

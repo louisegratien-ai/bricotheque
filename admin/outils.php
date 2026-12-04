@@ -1,14 +1,17 @@
 <?php
+// Administration – liste des outils (F10), regroupés par catégorie, les outils retirés du catalogue en dernier.
 require __DIR__ . '/../inc/fonction.php';
 
 exiger_benevole();
 
+// Tous les outils, même retirés : retirés en dernier, puis tri par catégorie et par nom
 $outils = requete("SELECT `outils`.`id`, `outils`.`nom`, `outils`.`photo`, `outils`.`etat`, `outils`.`date_ajout`, `outils`.`retirer`, `categories`.`nom` AS `categorie`  
                             FROM `outils` 
                                 INNER JOIN `categories`  
                                     ON `outils`.`categories_id` = `categories`.`id` 
                             ORDER BY `retirer`, `categorie`, `outils`.`nom` ")->fetchAll();
 
+// Regroupement : une liste d'outils par catégorie, plus un groupe « Retirés du catalogue »
 $groupes = [];
 foreach ($outils as $o) {
     if (!$o['retirer']) {

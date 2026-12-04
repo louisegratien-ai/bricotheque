@@ -1,4 +1,5 @@
 <?php
+// Icônes SVG du bouton de thème clair / sombre, écrites directement dans le HTML.
 
 function icone_mode_clair(): string
 {

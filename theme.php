@@ -1,4 +1,6 @@
 <?php
+// Bascule du thème clair / sombre (en plus du cahier des charges) : enregistre le choix dans un cookie
+// pour un an, puis revient sur la page d'origine. Formulaire POST, sans JavaScript.
 require __DIR__ . '/inc/fonction.php';
 verifier_post();
 

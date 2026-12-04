@@ -1,4 +1,5 @@
 <?php
+// Administration – catégories : ajout d'une catégorie et liste des catégories existantes.
 require __DIR__ . '/../inc/fonction.php';
 
 // F9 : page réservée aux bénévoles, vérifié côté serveur

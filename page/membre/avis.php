@@ -1,9 +1,12 @@
 <?php
+// Laisser un avis (O4) : note sur 5 et commentaire après le retour d'un outil.
+// Possible seulement pour ses propres emprunts rendus, une seule fois, et si l'outil est encore au catalogue.
 require __DIR__ . '/../../inc/fonction.php';
 exiger_connexion();
 $titre = 'Donner mon avis';
 
 $empruntId = (int) ($_GET['emprunt'] ?? 0);
+// L'emprunt doit appartenir au membre, être rendu, ne pas avoir d'avis, et l'outil être encore au catalogue
 $emprunt = requete("SELECT em.*, o.nom AS outil FROM emprunts em
                     JOIN outils o ON o.id = em.outils_id
                     LEFT JOIN avis a ON a.emprunts_id = em.id

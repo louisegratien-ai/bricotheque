@@ -1,4 +1,6 @@
 <?php
+// Inscription (F4) : pseudo, e-mail et mot de passe. Chaque erreur est expliquée sous son champ
+// et les valeurs déjà saisies sont conservées. RG1 : pseudo et e-mail uniques, mot de passe de 8 caractères dont un chiffre.
 require __DIR__ . '/../../inc/fonction.php';
 
 // Un membre déjà connecté n'a rien à faire sur cette page

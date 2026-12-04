@@ -1,7 +1,10 @@
 <?php
+// Page « L'association » (F1) : fonctionnement du prêt, infos pratiques (adresse, horaires, adhésion)
+// et derniers outils arrivés.
 require __DIR__ . '/../../inc/fonction.php';
 $titre = "L'Association";
 
+// 6 derniers outils ajoutés, et chiffres affichés dans la présentation
 $derniers = db()->query(sql_outils() . ' ORDER BY o.date_ajout DESC, o.id DESC LIMIT 6')->fetchAll();
 $nbOutils = db()->query('SELECT COUNT(*) FROM outils WHERE retirer = 0')->fetchColumn();
 $nbCategories = db()->query('SELECT COUNT(*) FROM categories')->fetchColumn();

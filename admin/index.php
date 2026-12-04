@@ -1,4 +1,5 @@
 <?php
+// Administration – tableau de bord (F9) : chiffres clés et accès rapides. Réservé aux bénévoles.
 require_once __DIR__ . '/../inc/fonction.php';
 exiger_benevole();
 $titre = 'Tableau de bord';
@@ -6,6 +7,7 @@ $titre = 'Tableau de bord';
 $nbOutils  = db()->query('SELECT COUNT(*) FROM outils WHERE retirer = 0')->fetchColumn();
 $nbAttente = db()->query("SELECT COUNT(*) FROM emprunts WHERE statut = 'en_attente'")->fetchColumn();
 $nbEnCours = db()->query("SELECT COUNT(*) FROM emprunts WHERE statut = 'en_cours'")->fetchColumn();
+// Emprunts en cours dont la date de retour prévue est dépassée (RG6)
 $nbRetards = requete("SELECT COUNT(*) FROM emprunts WHERE statut = 'en_cours' AND date_retour_prevue < ?", [date('Y-m-d')])->fetchColumn();
 $nbMembres = db()->query('SELECT COUNT(*) FROM membres')->fetchColumn();
 

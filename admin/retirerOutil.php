@@ -1,4 +1,7 @@
 <?php
+// Administration – retrait d'un outil du catalogue (F10), sans le supprimer de la base
+// (RG9 : l'historique des emprunts est gardé). Refusé si l'outil est en cours d'emprunt (RG8).
+// Script de traitement uniquement : il n'affiche rien et renvoie toujours vers la liste des outils.
 require __DIR__ . '/../inc/fonction.php';
 
 exiger_benevole();
@@ -22,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
     $nom = $outil['nom'];
+    // Les demandes en attente pour cet outil sont annulées, puis l'outil est retiré (retirer = 1)
     requete("UPDATE `emprunts` SET `statut` = 'annule' WHERE `outils_id` = (?) AND `statut` = 'en_attente'", [$id]);
     requete("UPDATE `outils` SET `retirer` = '1' WHERE `outils`.`id` = (?)", [$id]);
     flash("l'outil $nom a bien été retiré ");

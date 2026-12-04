@@ -1,4 +1,6 @@
 <?php
+// Fiche d'un outil (F3) et formulaire de réservation (F6), avec les avis des membres en bas (O4).
+// Si l'outil n'existe pas ou a été retiré du catalogue, la page l'indique clairement (404).
 require __DIR__ . '/../../inc/fonction.php';
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -10,6 +12,7 @@ if (!$outil) {
 }
 
 
+// Premier emprunt du membre : on lui rappelle que la cotisation se paie au local
 $premierEmprunt = user() && requete("SELECT COUNT(*) FROM emprunts WHERE membres_id = ? AND statut IN ('en_cours', 'rendu')",
                                     [user()['id']])->fetchColumn() == 0;
 
@@ -18,12 +21,14 @@ $erreurs = [];
 $debut = $_POST['date_debut'] ?? '';
 $fin   = $_POST['date_fin'] ?? '';
 
+// Envoi d'une réservation : réservé aux membres connectés (RG2), règles vérifiées par erreurs_reservation()
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_post();
     exiger_connexion();
     $erreurs = erreurs_reservation(user()['id'], $outil, $debut, $fin);
 
     if (!$erreurs) {
+        // Nouvelle demande enregistrée « en attente » jusqu'à sa validation par un bénévole (RG6)
         requete("INSERT INTO emprunts (membres_id, outils_id, date_demande, date_debut, date_retour_prevue, statut)
                  VALUES (?, ?, ?, ?, ?, 'en_attente')",
                 [user()['id'], $outil['id'], date('Y-m-d'), $debut, $fin]);
@@ -35,11 +40,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 
+// Périodes déjà réservées pour cet outil, affichées pour aider à choisir ses dates (RG3)
 $periodes = requete("SELECT date_debut, date_retour_prevue FROM emprunts
                      WHERE outils_id = ? AND statut IN ('en_attente', 'en_cours') AND date_retour_prevue >= ?
                      ORDER BY date_debut", [$outil['id'], date('Y-m-d')])->fetchAll();
 
 
+// Avis laissés sur cet outil (O4) et note moyenne
 $avis = requete("SELECT a.*, m.pseudo FROM avis a
                  JOIN emprunts em ON em.id = a.emprunts_id
                  JOIN membres m   ON m.id = em.membres_id

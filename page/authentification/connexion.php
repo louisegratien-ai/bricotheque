@@ -1,4 +1,5 @@
 <?php
+// Connexion (F5) avec l'e-mail et le mot de passe.
 require __DIR__ . '/../../inc/fonction.php';
 
 // Un membre déjà connecté n'a rien à faire sur cette page
