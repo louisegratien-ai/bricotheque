@@ -96,9 +96,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 $titre = $modification ? 'Modifier un outil' : 'Ajouter un outil';
 require __DIR__ . '/../inc/header.php';
 ?>
+<p><a href="<?= e(url('admin/outils.php')) ?>" class="retour">← Retour à la liste</a></p>
+
+<section class="carte formulaire formulaire-large">
     <h1><?= $titre ?></h1>
 
-    <p><a href="<?= e(url('admin/outils.php')) ?>">← Retour à la liste</a></p>
+    <?php if ($erreurs): ?>
+        <p class="alerte alerte-erreur" role="alert">Le formulaire contient des erreurs. Corrige les champs indiqués en rouge.</p>
+    <?php endif; ?>
 
     <?php // En modification, l'id reste dans l'adresse d'envoi, sinon la page repasserait en mode ajout ?>
     <form method="post" action="<?= e(url('admin/outilForm.php' . ($modification ? '?id=' . $id : ''))) ?>" enctype="multipart/form-data">
@@ -114,45 +119,49 @@ require __DIR__ . '/../inc/header.php';
         <div class="champ">
             <label for="description">Description</label>
             <!-- Pas d'attribut value pour un textarea : le texte se met entre les balises (sans espace autour) -->
-            <textarea id="description" name="description"
+            <textarea id="description" name="description" rows="5"
                       class="<?= classe_champ($erreurs, 'description') ?>"><?= $description ?? '' ?></textarea>
             <?= erreur_champ($erreurs, 'description') ?>
         </div>
 
-        <div class="champ">
-            <label for="categorie">Catégorie</label>
-            <select id="categorie" name="categorie" class="<?= classe_champ($erreurs, 'categorie') ?>">
-                <option value="">-- Choisir une catégorie --</option>
-                <?php foreach ($categorie as $c): ?>
-                    <option value="<?= $c['id'] ?>" <?= $c['id'] == ($categorieId ?? '') ? 'selected' : '' ?>><?= $c['nom'] ?></option>
-                <?php endforeach; ?>
-            </select>
-            <?= erreur_champ($erreurs, 'categorie') ?>
+        <?php // Catégorie et état côte à côte (l'un sous l'autre sur mobile) ?>
+        <div class="ligne-champs">
+            <div class="champ">
+                <label for="categorie">Catégorie</label>
+                <select id="categorie" name="categorie" class="<?= classe_champ($erreurs, 'categorie') ?>">
+                    <option value="">-- Choisir une catégorie --</option>
+                    <?php foreach ($categorie as $c): ?>
+                        <option value="<?= $c['id'] ?>" <?= $c['id'] == ($categorieId ?? '') ? 'selected' : '' ?>><?= $c['nom'] ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <?= erreur_champ($erreurs, 'categorie') ?>
+            </div>
+
+            <div class="champ">
+                <label for="etat">État</label>
+                <select id="etat" name="etat" class="<?= classe_champ($erreurs, 'etat') ?>">
+                    <option value="">-- Choisir un état --</option>
+                    <?php foreach (ETAT_AUTORISE as $etatPossible): ?>
+                        <option value="<?= $etatPossible ?>" <?= $etatPossible === ($etat ?? '') ? 'selected' : '' ?>><?= ucfirst($etatPossible) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <?= erreur_champ($erreurs, 'etat') ?>
+            </div>
         </div>
 
         <div class="champ">
-            <label for="etat">État</label>
-            <select id="etat" name="etat" class="<?= classe_champ($erreurs, 'etat') ?>">
-                <option value="">-- Choisir un état --</option>
-                <?php foreach (ETAT_AUTORISE as $etatPossible): ?>
-                    <option value="<?= $etatPossible ?>" <?= $etatPossible === ($etat ?? '') ? 'selected' : '' ?>><?= ucfirst($etatPossible) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <?= erreur_champ($erreurs, 'etat') ?>
-        </div>
-
-        <div class="champ">
-            <label for="photo">Photo (JPG, PNG ou WebP, 2 Mo maximum<?= $modification ? ' – laisser vide pour garder la photo actuelle' : '' ?>)</label>
+            <label for="photo">Photo <small>(JPG, PNG ou WebP, 2 Mo maximum<?= $modification ? ' – laisser vide pour garder la photo actuelle' : '' ?>)</small></label>
             <?php if ($modification): ?>
-                <img src="<?= e(photo_outil($outils['photo'])) ?>" alt="Photo actuelle" width="120">
+                <img src="<?= e(photo_outil($outils['photo'])) ?>" alt="Photo actuelle" class="apercu-photo">
             <?php endif; ?>
             <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"
                    class="<?= classe_champ($erreurs, 'photo') ?>">
             <?= erreur_champ($erreurs, 'photo') ?>
         </div>
 
-        <button type="submit" class="btn"><?= $modification ? 'Enregistrer les modifications' : "Ajouter l'outil" ?></button>
+        <button type="submit" class="btn btn-large"><?= $modification ? 'Enregistrer les modifications' : "Ajouter l'outil" ?></button>
     </form>
+</section>
 
 <?php
 require __DIR__ . '/../inc/footer.php';

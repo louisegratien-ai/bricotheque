@@ -23,12 +23,15 @@ foreach ($outils as $o) {
 $titre = 'Outils';
 require __DIR__ . '/../inc/header.php';
 ?>
-<h1>Outils</h1>
-<p><a class="btn" href="<?= e(url('admin/outilForm.php')) ?>">+ Ajouter un outil</a></p>
+<div class="titre-actions">
+    <h1>Outils</h1>
+    <a class="btn" href="<?= e(url('admin/outilForm.php')) ?>">+ Ajouter un outil</a>
+</div>
 <?php
 if (empty($groupes)) {
     echo "<p>Aucun outil pour le moment.</p>";
 } else { ?>
+    <div class="tableau-scroll">
     <table class="tableau">
         <thead>
         <tr>
@@ -44,7 +47,7 @@ if (empty($groupes)) {
         <?php
         foreach ($groupes as $categorie => $outils) {
             ?>
-            <tr>
+            <tr class="ligne-groupe">
                 <th colspan="6">
                     <?= $categorie ?>
                 </th>
@@ -53,19 +56,19 @@ if (empty($groupes)) {
             foreach ($outils as $o){
                 ?>
                 <tr>
-                    <td><img src="<?= photo_outil( $o['photo']) ?>" alt="<?= $o['nom'] ?>"></td>
+                    <td><img src="<?= photo_outil( $o['photo']) ?>" alt="<?= $o['nom'] ?>" class="miniature"></td>
                     <td><?= $o['nom'] ?></td>
                     <td><?= $o['categorie'] ?></td>
                     <td><?= $o['etat'] ?></td>
                     <td><?= date_fr($o['date_ajout']) ?></td>
-                    <td>
-                        <a href="<?= e(url('admin/outilForm.php?id=' . $o['id'])) ?>">Modifier</a>
+                    <td class="actions">
+                        <a class="btn btn-petit btn-contour" href="<?= e(url('admin/outilForm.php?id=' . $o['id'])) ?>">Modifier</a>
                         <?php if (!$o['retirer']): ?>
                             <?php // Retrait = modification de la base : formulaire en POST, jamais un simple lien ?>
                             <form method="post" action="<?= e(url('admin/retirerOutil.php')) ?>">
                                 <?= csrf_champ() ?>
                                 <input type="hidden" name="id" value="<?= $o['id'] ?>">
-                                <button type="submit">Retirer</button>
+                                <button type="submit" class="btn btn-petit btn-danger">Retirer</button>
                             </form>
                         <?php endif; ?>
                     </td>
@@ -80,6 +83,7 @@ if (empty($groupes)) {
 
         </tbody>
     </table>
+    </div>
     <?php
 }
 ?>

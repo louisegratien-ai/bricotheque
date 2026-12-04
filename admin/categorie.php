@@ -30,30 +30,37 @@ require __DIR__ . '/../inc/header.php';
 ?>
 <h1>Catégories</h1>
 
-<h2>Ajouter une catégorie</h2>
-<form action="categorie.php" method="post">
-    <?= csrf_champ() ?>
-    <div class="champ">
-        <label for="nom">Nom de la catégorie</label>
-        <input type="text" id="nom" name="nom" value="<?= ($nomPost ?? '') ?>" class="<?= classe_champ($erreurs, 'nom') ?>">
-        <?= erreur_champ($erreurs, 'nom') ?>
-    </div>
-    <button type="submit" class="btn">Ajouter</button>
-</form>
+<?php // Deux colonnes comme le reste de l'administration : la liste à gauche, le formulaire d'ajout à droite ?>
+<div class="deux-colonnes">
+    <section class="carte">
+        <h2>Catégories existantes</h2>
+        <?php
+        $categorie = requete("SELECT `nom` FROM `categories` ORDER BY `nom`")->fetchAll();
+        ?>
+        <ul>
+            <?php
+            foreach ($categorie as $c){?>
+               <li>
+                   <?=$c['nom'] ; ?>
+               </li>
+            <?php
+            };
+            ?>
+        </ul>
+    </section>
 
-<h2>Catégories existantes</h2>
-<?php
-$categorie = requete("SELECT `nom` FROM `categories` ORDER BY `nom`")->fetchAll();
-?>
-<ul>
-    <?php
-    foreach ($categorie as $c){?>
-       <li>
-           <?=$c['nom'] ; ?>
-       </li>
-    <?php
-    };
-    ?>
-</ul>
+    <section class="carte">
+        <h2>Ajouter une catégorie</h2>
+        <form action="categorie.php" method="post">
+            <?= csrf_champ() ?>
+            <div class="champ">
+                <label for="nom">Nom de la catégorie</label>
+                <input type="text" id="nom" name="nom" value="<?= ($nomPost ?? '') ?>" class="<?= classe_champ($erreurs, 'nom') ?>">
+                <?= erreur_champ($erreurs, 'nom') ?>
+            </div>
+            <button type="submit" class="btn btn-large">Ajouter</button>
+        </form>
+    </section>
+</div>
 
 <?php require __DIR__ . '/../inc/footer.php'; ?>

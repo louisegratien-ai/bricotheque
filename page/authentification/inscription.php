@@ -68,38 +68,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $titre = 'Créer un compte';
 require __DIR__ . '/../../inc/header.php';
 ?>
-<h1>Créer un compte</h1>
+<section class="carte formulaire">
+    <h1>Créer un compte</h1>
 
-<form method="post" action="inscription.php">
-    <?= csrf_champ() ?>
+    <?php if ($erreurs): ?>
+        <p class="alerte alerte-erreur" role="alert">Le formulaire contient des erreurs. Corrige les champs indiqués en rouge.</p>
+    <?php endif; ?>
 
-    <div class="champ">
-        <label for="pseudo">Pseudo</label>
-        <input type="text" id="pseudo" name="pseudo" value="<?= ($pseudo ?? '') ?>" class="<?= classe_champ($erreurs, 'pseudo') ?>">
-        <?= erreur_champ($erreurs, 'pseudo') ?>
-    </div>
+    <form method="post" action="inscription.php">
+        <?= csrf_champ() ?>
 
-    <div class="champ">
-        <label for="email">E-mail</label>
-        <input type="email" id="email" name="email" value="<?= ($email ?? '')?>" class="<?= classe_champ($erreurs, 'email') ?>">
-        <?= erreur_champ($erreurs, 'email') ?>
-    </div>
+        <div class="champ">
+            <label for="pseudo">Pseudo</label>
+            <input type="text" id="pseudo" name="pseudo" value="<?= ($pseudo ?? '') ?>" class="<?= classe_champ($erreurs, 'pseudo') ?>">
+            <?= erreur_champ($erreurs, 'pseudo') ?>
+        </div>
 
-    <div class="champ">
-        <label for="mdp">Mot de passe (8 caractères minimum, dont au moins 1 chiffre)</label>
-        <input type="password" id="mdp" name="mdp" autocomplete="new-password" class="<?= classe_champ($erreurs, 'mdp') ?>">
-        <?= erreur_champ($erreurs, 'mdp') ?>
-    </div>
+        <div class="champ">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" value="<?= ($email ?? '')?>" class="<?= classe_champ($erreurs, 'email') ?>">
+            <?= erreur_champ($erreurs, 'email') ?>
+        </div>
 
-    <div class="champ">
-        <label for="mdp2">Confirmation du mot de passe</label>
-        <input type="password" id="mdp2" name="mdp2" autocomplete="new-password" class="<?= classe_champ($erreurs, 'mdp2') ?>">
-        <?= erreur_champ($erreurs, 'mdp2') ?>
-    </div>
+        <div class="champ">
+            <label for="mdp">Mot de passe <small>(8 caractères minimum, dont au moins un chiffre)</small></label>
+            <input type="password" id="mdp" name="mdp" autocomplete="new-password" class="<?= classe_champ($erreurs, 'mdp') ?>">
+            <?= erreur_champ($erreurs, 'mdp') ?>
+        </div>
 
-    <button type="submit" class="btn">S'inscrire</button>
-</form>
+        <div class="champ">
+            <label for="mdp2">Confirmation du mot de passe</label>
+            <input type="password" id="mdp2" name="mdp2" autocomplete="new-password" class="<?= classe_champ($erreurs, 'mdp2') ?>">
+            <?= erreur_champ($erreurs, 'mdp2') ?>
+        </div>
 
-<p>Déjà membre ? <a href="connexion.php">Se connecter</a></p>
+        <button type="submit" class="btn btn-large">S'inscrire</button>
+    </form>
+
+    <p class="centre">Déjà membre ? <a href="connexion.php">Se connecter</a></p>
+</section>
 
 <?php require __DIR__ . '/../../inc/footer.php'; ?>
