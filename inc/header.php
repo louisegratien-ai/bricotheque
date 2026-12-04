@@ -1,9 +1,17 @@
 <?php
 require_once __DIR__ . '/fonction.php';
+require_once __DIR__ . '/icones.php';
+$theme = theme_actuel();
 $pageCourante = basename($_SERVER['SCRIPT_NAME']);
+// Mode gestion = pages du dossier admin/
 $dossierAdmin = basename(dirname($_SERVER['SCRIPT_NAME'])) === 'admin';
 $u = user();
-$nbMessages = 0; // Table messages absente (hors cahier des charges) : compteur désactivé
+// Un bénévole est un membre (colonne est_benevole) : pas de compte ni de connexion à part
+$benevole = est_benevole();
+// Mode gestion seulement pour un bénévole dans admin/ : pour les autres, la page 404 de l'admin
+// doit être identique à n'importe quelle page introuvable (pas de bandeau, pas de « Gestion » dans le titre)
+$modeGestion = $dossierAdmin && $benevole;
+$nbMessages = $benevole ? nb_messages_a_traiter() : 0;
 
 function lien_menu(string $chemin, string $libelle, bool $actif, string $classe = '', int $compteur = 0): string
 {
@@ -12,42 +20,71 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
 }
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="<?= $theme ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php if ($modeGestion): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
     <?php // $titre n'est pas réechappé : il vient soit d'un texte fixe, soit de la base (déjà échappé à l'entrée) ?>
-    <title><?= ($titre ?? 'Accueil') . ' – La Bricothèque' ?></title>
+    <title><?= ($titre ?? 'Accueil') . ($modeGestion ? ' – Gestion' : '') . ' – La Bricothèque' ?></title>
     <link rel="icon" href="<?= e(url('img/logo.png')) ?>">
     <link rel="stylesheet" href="<?= e(url('css/style.css')) ?>">
-    <?php // CSS perso de dev de Louise (ignoré par git) : chargé seulement s'il existe ?>
-    <?php if (is_file(__DIR__ . '/../css/perso-louise.css')): ?>
-        <link rel="stylesheet" href="<?= e(url('css/perso-louise.css')) ?>">
-    <?php endif; ?>
 </head>
-<body>
+<body class="<?= $modeGestion ? 'bricadmin' : '' ?>">
+<?php if ($modeGestion): ?>
+    <div class="bandeau-gestion"><div class="conteneur">🔧 Mode gestion – espace des bénévoles</div></div>
+<?php endif; ?>
 <header class="entete">
     <div class="conteneur entete-inner">
-        <a href="<?= e(url('index.php')) ?>" class="logo">
+        <a href="<?= e(url($modeGestion ? 'admin/index.php' : 'index.php')) ?>" class="logo">
             <img src="<?= e(url('img/logo.png')) ?>" alt="La Bricothèque – accueil">
         </a>
 
-        <nav class="nav-principale" aria-label="Menu principal">
-            <?= lien_menu('association.php', "L'Association", $pageCourante === 'association.php') ?>
-            <?= lien_menu('catalogue.php', 'Catalogue', !$dossierAdmin && in_array($pageCourante, ['catalogue.php', 'outil.php'])) ?>
-            <?= lien_menu('contact.php', 'Contact', $pageCourante === 'contact.php') ?>
-            <?php if ($u): /* Membre connecté */ ?>
-                <?= lien_menu('mes-emprunts.php', 'Mes emprunts', in_array($pageCourante, ['mes-emprunts.php', 'avis.php'])) ?>
-                <?= lien_menu('profil.php', 'Mon profil', $pageCourante === 'profil.php') ?>
-            <?php endif; ?>
-        </nav>
+        <?php if ($modeGestion): ?>
+            <nav class="nav-principale" aria-label="Menu de gestion">
+                <?php // Liens affichés aux seuls bénévoles (la page 403 passe aussi par ce header) ?>
+                <?php if ($benevole): ?>
+                    <?= lien_menu('admin/index.php', 'Accueil', $pageCourante === 'index.php') ?>
+                    <?= lien_menu('admin/emprunts.php', 'Emprunts', $pageCourante === 'emprunts.php') ?>
+                    <?= lien_menu('admin/outils.php', 'Outils', in_array($pageCourante, ['outils.php', 'outilForm.php'])) ?>
+                    <?= lien_menu('admin/categorie.php', 'Catégories', $pageCourante === 'categorie.php') ?>
+                    <?= lien_menu('admin/membres.php', 'Membres', $pageCourante === 'membres.php') ?>
+                    <?= lien_menu('admin/messages.php', 'Messages', $pageCourante === 'messages.php', '', $nbMessages) ?>
+                <?php endif; ?>
+            </nav>
+        <?php else: ?>
+            <nav class="nav-principale" aria-label="Menu principal">
+                <?= lien_menu('page/association/association.php', "L'Association", $pageCourante === 'association.php') ?>
+                <?= lien_menu('page/catalogue/catalogue.php', 'Catalogue', in_array($pageCourante, ['catalogue.php', 'outil.php'])) ?>
+                <?= lien_menu('page/association/contact.php', 'Contact', $pageCourante === 'contact.php') ?>
+                <?php if ($u): ?>
+                    <?= lien_menu('page/membre/mes-emprunts.php', 'Mes emprunts', in_array($pageCourante, ['mes-emprunts.php', 'avis.php'])) ?>
+                    <?= lien_menu('page/membre/profil.php', 'Mon profil', $pageCourante === 'profil.php') ?>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
 
         <div class="compte">
+            <?php // Bascule clair / sombre : un formulaire POST vers theme.php, sans JavaScript ?>
+            <form method="post" action="<?= e(url('theme.php')) ?>" class="bascule-theme">
+                <?= csrf_champ() ?>
+                <input type="hidden" name="retour" value="<?= e($_SERVER['REQUEST_URI'] ?? '') ?>">
+                <button name="theme" value="sombre" class="vers-sombre" title="Mode clair activé – passer en mode sombre" aria-label="Passer en mode sombre">
+                    <?= icone_mode_clair() ?>
+                </button>
+                <button name="theme" value="clair" class="vers-clair" title="Mode sombre activé – passer en mode clair" aria-label="Passer en mode clair">
+                    <?= icone_mode_sombre() ?>
+                </button>
+            </form>
+
             <?php if ($u): ?>
+                <?php if ($modeGestion): ?>
+                    <a class="btn btn-petit btn-contour" href="<?= e(url('index.php')) ?>">Voir le site</a>
+                <?php endif; ?>
                 <span class="bonjour">Bonjour, <strong><?= e($u['pseudo']) ?></strong>
-                    <?php if (est_benevole()): ?><span class="badge-benevole">Bénévole</span><?php endif; ?>
+                    <?php if ($benevole): ?><span class="badge-benevole">Bénévole</span><?php endif; ?>
                 </span>
-                <form method="post" action="<?= e(url('deconnexion.php')) ?>">
+                <form method="post" action="<?= e(url('page/authentification/deconnexion.php')) ?>">
                     <?= csrf_champ() ?>
                     <button class="btn btn-petit btn-contour">Déconnexion</button>
                 </form>

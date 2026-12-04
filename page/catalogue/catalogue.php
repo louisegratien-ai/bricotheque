@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/inc/fonction.php';
+require __DIR__ . '/../../inc/fonction.php';
 $titre = 'Catalogue';
 
 $categories = db()->query('SELECT * FROM categories ORDER BY nom')->fetchAll();
@@ -33,7 +33,7 @@ $outils = requete(sql_outils() . $conditions . ' ORDER BY o.nom LIMIT ' . OUTILS
 
 $garder = array_filter(['cat' => $catId, 'q' => $recherche]);
 
-require __DIR__ . '/inc/header.php';
+require __DIR__ . '/../../inc/header.php';
 ?>
 <h1>Catalogue des outils</h1>
 
@@ -58,10 +58,10 @@ require __DIR__ . '/inc/header.php';
 <?php if ($outils): ?>
     <p class="compteur"><?= $total ?> outil<?= $total > 1 ? 's' : '' ?><?= $q !== '' ? ' pour « ' . $q . ' »' : '' ?></p>
     <div class="grille-outils">
-        <?php foreach ($outils as $outil) { require __DIR__ . '/inc/carte-outil.php'; } ?>
+        <?php foreach ($outils as $outil) { require __DIR__ . '/../../inc/carte-outil.php'; } ?>
     </div>
     <?= pagination($page, $nbPages, $garder) ?>
 <?php else: ?>
     <p class="carte message-centre">Aucun outil ne correspond à ta recherche.</p>
 <?php endif; ?>
-<?php require __DIR__ . '/inc/footer.php'; ?>
+<?php require __DIR__ . '/../../inc/footer.php'; ?>

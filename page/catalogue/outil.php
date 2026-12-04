@@ -1,12 +1,12 @@
 <?php
-require __DIR__ . '/inc/fonction.php';
+require __DIR__ . '/../../inc/fonction.php';
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $outil = $id ? requete(sql_outils() . ' AND o.id = ?', [$id])->fetch() : false;
 
 
 if (!$outil) {
-    page_message(404, 'Outil introuvable', "L'outil demandé n'existe pas ou a été retiré du catalogue.", 'catalogue.php', 'Retour au catalogue');
+    page_message(404, 'Outil introuvable', "L'outil demandé n'existe pas ou a été retiré du catalogue.", 'page/catalogue/catalogue.php', 'Retour au catalogue');
 }
 
 
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('Réservation enregistrée ! Elle est « en attente » jusqu\'à sa validation par un bénévole. '
             . 'Retrait au local le ' . date_longue($debut) . ' pendant la permanence.'
             . ($premierEmprunt ? ' ' . ASSO_COTISATION_INFO : ''));
-        redirect(url('mes-emprunts.php'));
+        redirect(url('page/membre/mes-emprunts.php'));
     }
 }
 
@@ -47,9 +47,9 @@ $avis = requete("SELECT a.*, m.pseudo FROM avis a
 $moyenne = $avis ? array_sum(array_column($avis, 'note')) / count($avis) : null;
 
 $titre = $outil['nom'];
-require __DIR__ . '/inc/header.php';
+require __DIR__ . '/../../inc/header.php';
 ?>
-<p><a href="catalogue.php?cat=<?= (int) $outil['categories_id'] ?>" class="retour">← Retour au catalogue</a></p>
+<p><a href="<?= e(url('page/catalogue/catalogue.php?cat=' . (int) $outil['categories_id'])) ?>" class="retour">← Retour au catalogue</a></p>
 
 <article class="fiche-outil carte">
     <img src="<?= e(photo_outil($outil['photo'])) ?>" alt="<?= $outil['nom'] ?>" class="fiche-photo">
@@ -129,4 +129,4 @@ require __DIR__ . '/inc/header.php';
     <?php endforeach; ?>
 </section>
 <?php endif; ?>
-<?php require __DIR__ . '/inc/footer.php'; ?>
+<?php require __DIR__ . '/../../inc/footer.php'; ?>

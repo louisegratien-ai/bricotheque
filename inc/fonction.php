@@ -33,6 +33,12 @@ function redirect(string $chemin): void
 }
 
 
+// Thème choisi par le visiteur (cookie posé par theme.php), clair par défaut
+function theme_actuel(): string
+{
+    return ($_COOKIE['theme'] ?? '') === 'sombre' ? 'sombre' : 'clair';
+}
+
 #[NoReturn]
 function page_message(int $code, string $titrePage, string $texte, string $lien, string $libelleLien): void
 {
@@ -115,10 +121,19 @@ function exiger_connexion(): void
 }
 
 
+// Page « introuvable » unique : affichée pour les adresses qui n'existent pas (404.php)
+// ET pour l'admin quand on n'est pas bénévole, afin qu'on ne puisse pas deviner que l'admin existe.
+#[NoReturn]
+function page_introuvable(): void
+{
+    page_message(404, 'Page introuvable', "La page demandée n'existe pas.", 'index.php', "Retour à l'accueil");
+}
+
 function exiger_benevole(): void
 {
     if (!est_benevole()) {
-        page_message(403, 'Accès refusé', "Cet espace est réservé aux bénévoles de l'association.", 'index.php', "Retour à l'accueil");
+        // 404 et non 403 : un 403 dirait « la page existe, mais tu n'as pas le droit »
+        page_introuvable();
     }
 }
 
@@ -297,6 +312,51 @@ function erreurs_reservation(int $membreId, array $outil, string $debut, string 
         }
     }
     return $erreurs;
+}
+
+// Vérifications d'un compte, utilisées par la page profil (O3).
+// $membreId : on exclut son propre compte du test de doublon.
+// $mdpObligatoire à false : on peut laisser le mot de passe vide pour le garder.
+function erreurs_compte(string $pseudo, string $email, string $mdp, string $mdp2, ?int $membreId = null, bool $mdpObligatoire = true): array
+{
+    $erreurs = [];
+    $autre = $membreId ?? 0;
+
+    if ($pseudo === '') {
+        $erreurs['pseudo'] = 'Le pseudo est obligatoire.';
+    } elseif (!preg_match('/^[\p{L}0-9_-]{3,30}$/u', $pseudo)) {
+        $erreurs['pseudo'] = 'Le pseudo doit contenir de 3 à 30 caractères : lettres, chiffres, tiret ou tiret bas.';
+    } elseif (requete('SELECT COUNT(*) FROM membres WHERE pseudo = ? AND id <> ?', [$pseudo, $autre])->fetchColumn() > 0) {
+        $erreurs['pseudo'] = 'Ce pseudo est déjà utilisé, choisis-en un autre.';
+    }
+
+    if ($email === '') {
+        $erreurs['email'] = "L'adresse e-mail est obligatoire.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $erreurs['email'] = "L'adresse e-mail n'est pas valide (exemple : nom@domaine.fr).";
+    } elseif (requete('SELECT COUNT(*) FROM membres WHERE email = ? AND id <> ?', [$email, $autre])->fetchColumn() > 0) {
+        $erreurs['email'] = 'Un compte existe déjà avec cette adresse e-mail.';
+    }
+
+    if ($mdpObligatoire || $mdp !== '') {
+        $erreurs += erreurs_mot_de_passe($mdp, $mdp2);
+    }
+    return $erreurs;
+}
+
+// RG1 : 8 caractères minimum dont un chiffre, et confirmation identique
+function erreurs_mot_de_passe(string $mdp, string $mdp2): array
+{
+    if (mb_strlen($mdp) < 8) {
+        return ['mdp' => 'Le mot de passe doit contenir au moins 8 caractères.'];
+    }
+    if (!preg_match('/\d/', $mdp)) {
+        return ['mdp' => 'Le mot de passe doit contenir au moins un chiffre.'];
+    }
+    if ($mdp !== $mdp2) {
+        return ['mdp2' => 'Les deux mots de passe ne correspondent pas.'];
+    }
+    return [];
 }
 
 function erreur_champ(array $erreurs, string $champ): string

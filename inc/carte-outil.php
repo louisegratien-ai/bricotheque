@@ -1,5 +1,5 @@
 <article class="carte-outil">
-    <a href="<?= e(url('outil.php?id=' . $outil['id'])) ?>">
+    <a href="<?= e(url('page/catalogue/outil.php?id=' . $outil['id'])) ?>">
         <img src="<?= e(photo_outil($outil['photo'])) ?>" alt="<?= $outil['nom'] ?>" loading="lazy">
         <div class="carte-outil-corps">
             <span class="etiquette"><?= $outil['categorie'] ?></span>

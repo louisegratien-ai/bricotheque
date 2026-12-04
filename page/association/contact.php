@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/inc/fonction.php';
+require __DIR__ . '/../../inc/fonction.php';
 $titre = 'Contact';
 
 
@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_post();
 
     if (($_POST['site_web'] ?? '') !== '') {
-        redirect('contact.php');
+        redirect(url('page/association/contact.php'));
     }
 
     // Échappement à l'entrée (méthode du projet)
@@ -47,11 +47,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         requete('INSERT INTO messages (membres_id, nom, email, sujet, contenu, date_envoi, traite) VALUES (?, ?, ?, ?, ?, ?, 0)',
                 [user()['id'] ?? null, $nom, $email, $sujet, $message, date('Y-m-d H:i:s')]);
         flash("Merci ! Ton message a bien été envoyé. Un bénévole te répondra par e-mail.");
-        redirect('contact.php');
+        redirect(url('page/association/contact.php'));
     }
 }
 
-require __DIR__ . '/inc/header.php';
+require __DIR__ . '/../../inc/header.php';
 ?>
 <h1>Nous contacter</h1>
 
@@ -108,4 +108,4 @@ require __DIR__ . '/inc/header.php';
         </form>
     </section>
 </div>
-<?php require __DIR__ . '/inc/footer.php'; ?>
+<?php require __DIR__ . '/../../inc/footer.php'; ?>
