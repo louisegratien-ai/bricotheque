@@ -38,6 +38,13 @@ $outils = requete(sql_outils() . $conditions . ' ORDER BY o.nom LIMIT ' . OUTILS
 // Paramètres à garder dans les liens de pagination
 $garder = array_filter(['cat' => $catId, 'q' => $recherche]);
 
+// Description adaptée à la catégorie affichée
+$nomsCategories = array_column($categories, 'nom', 'id');
+$nomCategorie = $catId ? ($nomsCategories[$catId] ?? '') : '';
+$metaDescription = $nomCategorie !== ''
+    ? "Outils « $nomCategorie » à emprunter à La Bricothèque, à Rouen : photos, état, disponibilité et réservation en ligne."
+    : 'Catalogue de La Bricothèque : outils de bricolage et de jardinage à emprunter à Rouen, avec leur disponibilité et la réservation en ligne.';
+
 require __DIR__ . '/../../inc/header.php';
 ?>
 <h1>Catalogue des outils</h1>

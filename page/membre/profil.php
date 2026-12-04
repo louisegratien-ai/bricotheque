@@ -4,6 +4,7 @@
 require __DIR__ . '/../../inc/fonction.php';
 exiger_connexion();
 $titre = 'Mon profil';
+$metaDescription = "Modification du pseudo, de l'e-mail et du mot de passe d'un compte La Bricothèque.";
 
 $membre = requete('SELECT * FROM membres WHERE id = ?', [user()['id']])->fetch();
 // Valeurs par défaut : celles de la base (déjà échappées à l'entrée)

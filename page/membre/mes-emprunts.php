@@ -4,6 +4,7 @@
 require __DIR__ . '/../../inc/fonction.php';
 exiger_connexion();
 $titre = 'Mes emprunts';
+$metaDescription = 'Suivi des réservations et des emprunts à La Bricothèque : dates, statuts et retards.';
 
 // F8 : annulation, seulement si la demande appartient au membre et est encore « en attente »
 // (conditions dans le WHERE : impossible d'annuler la demande d'un autre ou une demande déjà validée)

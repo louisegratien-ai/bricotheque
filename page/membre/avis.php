@@ -4,6 +4,7 @@
 require __DIR__ . '/../../inc/fonction.php';
 exiger_connexion();
 $titre = 'Donner mon avis';
+$metaDescription = 'Note et commentaire sur un outil emprunté à La Bricothèque.';
 
 $empruntId = (int) ($_GET['emprunt'] ?? 0);
 // L'emprunt doit appartenir au membre, être rendu, ne pas avoir d'avis, et l'outil être encore au catalogue
