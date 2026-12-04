@@ -17,9 +17,8 @@ HTML, CSS, PHP (sans framework ni bibliothèque) et MySQL. Aucun JavaScript, con
 
 1. Copier le dossier `bricotheque` dans le dossier `htdocs` de XAMPP.
 2. Démarrer **Apache** et **MySQL** depuis le panneau de contrôle de XAMPP.
-3. Dans phpMyAdmin, importer dans cet ordre :
-   1. `sql` : crée la base `bricotheque` et ses tables ;
-   2. `donnees-test.sql` : ajoute les données de test (à importer sur une base vide).
+3. Dans phpMyAdmin, onglet **Importer**, importer `bricotheque.sql` : il crée la base `bricotheque`, ses tables et les données de test.
+   Si une base `bricotheque` existe déjà, la supprimer avant l'import.
 4. Ouvrir <http://localhost/bricotheque/>.
 
 Si le dossier n'est pas `htdocs/bricotheque`, ou pour une mise en ligne, adapter :
@@ -120,8 +119,7 @@ bricotheque/
 ├── 404.php              page introuvable
 ├── theme.php            bascule du thème clair / sombre
 ├── .htaccess            réglages Apache
-├── sql                  structure de la base (export MySQL Workbench)
-├── donnees-test.sql     données de test
+├── bricotheque.sql      base de données : structure et données de test (export phpMyAdmin)
 ├── admin/               administration (bénévoles)
 ├── config/              configuration et connexion à la base
 ├── inc/                 fonctions, en-tête, pied de page, carte outil
@@ -138,6 +136,6 @@ bricotheque/
 ## Contenu du rendu
 
 - le code complet du site ;
-- `sql` (structure) et `donnees-test.sql` (données de test) ;
+- `bricotheque.sql` : l'export de la base de données, avec les données de test ;
 - le schéma de la base : photo du schéma papier et fichier MySQL Workbench ;
 - ce README, qui sert de notice d'installation.

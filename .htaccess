@@ -14,8 +14,8 @@ RewriteEngine On
 # Répond « introuvable » (404) plutôt que « interdit » (403), pour ne rien révéler :
 # - fichiers et dossiers cachés (.git, .idea, .gitignore...)
 RewriteRule (^|/)\. - [R=404,L]
-# - scripts SQL (structure et données de test, avec les mots de passe hashés)
-RewriteRule (^|/)(sql|[^/]+\.sql)$ - [R=404,L]
+# - export SQL de la base (structure et données de test, avec les mots de passe hashés)
+RewriteRule \.sql$ - [R=404,L]
 # - fichiers internes, qui ne sont pas des pages (ils sont inclus par PHP, pas appelés par le navigateur)
 RewriteRule ^(inc|config)(/|$) - [R=404,L]
 # - dossiers de ressources appelés seuls, sans nom de fichier
