@@ -20,20 +20,24 @@ foreach ($outils as $o) {
         $groupes['Retirés du catalogue'][] = $o;
     }
 }
-$titre = 'outils';
+$titre = 'Outils';
 require __DIR__ . '/../inc/header.php';
+?>
+<h1>Outils</h1>
+<p><a class="btn" href="<?= e(url('admin/outilForm.php')) ?>">+ Ajouter un outil</a></p>
+<?php
 if (empty($groupes)) {
-    echo "aucun outils pour le moment";
+    echo "<p>Aucun outil pour le moment.</p>";
 } else { ?>
-    <table>
+    <table class="tableau">
         <thead>
         <tr>
-            <th> Photo</th>
+            <th>Photo</th>
             <th>Nom</th>
             <th>Catégorie</th>
-            <th>Etat</th>
+            <th>État</th>
             <th>Ajouté le</th>
-            <th>Action</th>
+            <th>Actions</th>
         </tr>
         </thead>
         <tbody>
@@ -53,9 +57,9 @@ if (empty($groupes)) {
                     <td><?= $o['nom'] ?></td>
                     <td><?= $o['categorie'] ?></td>
                     <td><?= $o['etat'] ?></td>
-                    <td><?= $o['date_ajout'] ?></td>
+                    <td><?= date_fr($o['date_ajout']) ?></td>
                     <td>
-                        <a href="<?= e(url('admin/outilForm.php?id=' . $o['id'])) ?>">éditer</a>
+                        <a href="<?= e(url('admin/outilForm.php?id=' . $o['id'])) ?>">Modifier</a>
                         <?php if (!$o['retirer']): ?>
                             <?php // Retrait = modification de la base : formulaire en POST, jamais un simple lien ?>
                             <form method="post" action="<?= e(url('admin/retirerOutil.php')) ?>">

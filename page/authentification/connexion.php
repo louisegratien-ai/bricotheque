@@ -43,7 +43,7 @@ require __DIR__ . '/../../inc/header.php';
 
     <div class="champ">
         <label for="email">E-mail</label>
-        <input type="email" id="email" name="email" value="<?= e($email) ?>" autocomplete="email">
+        <input type="email" id="email" name="email" value="<?= $email ?>" autocomplete="email">
     </div>
 
     <div class="champ">

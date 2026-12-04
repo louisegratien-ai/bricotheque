@@ -2,7 +2,7 @@
 // Page « L'association » (F1) : fonctionnement du prêt, infos pratiques (adresse, horaires, adhésion)
 // et derniers outils arrivés.
 require __DIR__ . '/../../inc/fonction.php';
-$titre = "L'Association";
+$titre = "L'association";
 
 // 6 derniers outils ajoutés, et chiffres affichés dans la présentation
 $derniers = db()->query(sql_outils() . ' ORDER BY o.date_ajout DESC, o.id DESC LIMIT 6')->fetchAll();
@@ -15,7 +15,7 @@ require __DIR__ . '/../../inc/header.php';
     <aside class="carte presentation-asso">
         <h1>L'association</h1>
         <p>La Bricothèque est une bibliothèque d'outils à Rouen : au lieu d'emprunter des livres,
-           nos adhérents empruntent des outils pour leurs travaux. Plus de <?= (int) $nbOutils ?> outils
+           nos adhérents empruntent des outils pour leurs travaux. <?= (int) $nbOutils ?> outils
            répartis en <?= (int) $nbCategories ?> catégories vous attendent.</p>
 
         <h2>Infos pratiques</h2>

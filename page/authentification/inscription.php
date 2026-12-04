@@ -12,7 +12,7 @@ $erreurs = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_post();
 
-    // Données gardées brutes : l'échappement se fait à l'affichage avec e()
+    // Échappement à l'entrée (méthode du projet) : les valeurs sont échappées dès leur réception
     $pseudo = trim(e($_POST['pseudo'] ?? ''));
     $email = trim(e($_POST['email'] ?? ''));
     $mdp = trim(e($_POST['mdp'] ?? ''));
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($mdp === '') {
-        $erreurs['mdp'] = 'le mot de passe est obligatoire';
+        $erreurs['mdp'] = 'Le mot de passe est obligatoire.';
     } elseif (mb_strlen($mdp) < 8) {
         $erreurs['mdp'] = 'Le mot de passe doit contenir au moins 8 caractères.';
     } elseif (!preg_match('/\d/', $mdp)) {

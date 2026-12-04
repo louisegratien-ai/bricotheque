@@ -40,8 +40,8 @@ INSERT INTO `outils` (`id`, `nom`, `photo`, `description`, `etat`, `date_ajout`,
 (7, 'Perceuse d&#039;angle', 'perceuse-d-angle.jpg', 'Perceuse compacte à tête coudée pour percer et visser dans les espaces étroits (entre deux montants, dans un meuble).', 'neuf', '2026-10-11', 1, 0),
 (8, 'Perceuse à colonne', 'perceuse-a-colonne.jpg', 'Perceuse d&#039;établi 500 W pour des perçages parfaitement droits. Lourde : prévoir une voiture pour le transport.', 'bon', '2026-12-03', 1, 0),
 (9, 'Support de perçage', 'support-de-percage.jpg', 'Support vertical qui transforme une perceuse portative en perceuse à colonne. Perceuse fournie.', 'bon', '2026-09-27', 1, 0),
-(10, 'Visseuse à choc', 'visseuse-a-choc.jpg', 'Visseuse à chocs 18 V pour visser de longues vis dans le bois de charpente ou de terrasse.', 'bon', '2026-09-20', 1, 0),
-(11, 'Visseuse à choc compacte', 'visseuse-a-choc-compacte.jpg', 'Version légère et compacte de la visseuse à chocs, pratique en hauteur. Batterie et chargeur fournis.', 'neuf', '2026-09-13', 1, 0),
+(10, 'Visseuse à chocs', 'visseuse-a-choc.jpg', 'Visseuse à chocs 18 V pour visser de longues vis dans le bois de charpente ou de terrasse.', 'bon', '2026-09-20', 1, 0),
+(11, 'Visseuse à chocs compacte', 'visseuse-a-choc-compacte.jpg', 'Version légère et compacte de la visseuse à chocs, pratique en hauteur. Batterie et chargeur fournis.', 'neuf', '2026-09-13', 1, 0),
 (12, 'Outil rotatif multifonction', 'outil-rotatif-multifonction.jpg', 'Mini-outil avec plus de 30 accessoires : découpe, gravure, ponçage et polissage de précision.', 'bon', '2026-09-06', 1, 0),
 (13, 'Scie circulaire', 'scie-circulaire.jpg', 'Scie circulaire 1200 W, lame de 190 mm et guide parallèle. Pour débiter panneaux et planches.', 'bon', '2026-08-30', 2, 0),
 (14, 'Scie sauteuse', 'scie-sauteuse.jpg', 'Scie sauteuse pendulaire avec lames bois et métal, pour les découpes droites ou courbes.', 'neuf', '2026-08-23', 2, 0),
@@ -112,7 +112,7 @@ INSERT INTO `outils` (`id`, `nom`, `photo`, `description`, `etat`, `date_ajout`,
 (79, 'Escabeau 3 marches', 'escabeau-3-marches.jpg', 'Escabeau pliant 3 marches antidérapantes, stable et léger.', 'neuf', '2026-10-17', 8, 0),
 (80, 'Marchepied 2 marches', 'marchepied-2-marches.jpg', 'Petit marchepied pliant pour atteindre les placards et étagères hautes.', 'bon', '2026-10-10', 8, 0),
 (81, 'Décapeur thermique', NULL, 'Décapeur 2000 W (retiré car hors service).', 'usé', '2026-02-07', 5, 1),
-(82, 'Tronçonneuse', 'c450908917b7e1e3.jpg', 'Parfaite pour abattre les arbres qui vous posent problème dans votre jardin.', 'neuf', '2026-12-04', 4, 0);
+(82, 'Tronçonneuse', 'c450908917b7e1e3.jpg', 'Tronçonneuse thermique pour l&#039;élagage et la coupe du bois de chauffage. Gants et lunettes de protection indispensables.', 'neuf', '2026-12-04', 4, 0);
 
 INSERT INTO `emprunts` (`id`, `date_demande`, `date_debut`, `date_retour_prevue`, `date_retour_reel`, `statut`, `membres_id`, `outils_id`) VALUES
 (1, '2026-11-12', '2026-11-14', '2026-11-21', NULL, 'en_cours', 2, 5),

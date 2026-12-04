@@ -6,5 +6,5 @@ verifier_post();
 // On retire le membre de la session, puis on change l'identifiant de session
 unset($_SESSION['user']);
 session_regenerate_id(true);
-flash('Tu es déconnecté. À bientôt !');
+flash('Déconnexion réussie. À bientôt !');
 redirect(url('index.php'));

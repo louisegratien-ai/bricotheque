@@ -57,7 +57,7 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
             </nav>
         <?php else: ?>
             <nav class="nav-principale" aria-label="Menu principal">
-                <?= lien_menu('page/association/association.php', "L'Association", $pageCourante === 'association.php') ?>
+                <?= lien_menu('page/association/association.php', "L'association", $pageCourante === 'association.php') ?>
                 <?= lien_menu('page/catalogue/catalogue.php', 'Catalogue', in_array($pageCourante, ['catalogue.php', 'outil.php'])) ?>
                 <?= lien_menu('page/association/contact.php', 'Contact', $pageCourante === 'contact.php') ?>
                 <?php if ($u): ?>

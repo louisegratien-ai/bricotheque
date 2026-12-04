@@ -11,7 +11,7 @@ $modification = $id !== 0;
 if ($modification){
     $outils = requete('SELECT `nom`, `description`, `etat`, `categories_id`, `photo` FROM `outils` WHERE `id` = (?)', [$id])->fetch();
     if (!$outils) {
-        flash("cet outil n'existe pas", 'erreur');
+        flash("Cet outil n'existe pas.", 'erreur');
         redirect(url('admin/outils.php'));
     }
     // Formulaire prérempli avec les valeurs actuelles (déjà échappées en base).
@@ -34,22 +34,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $categorieIdExiste = array_column($categorie, 'id');
     $etat = trim(e($_POST['etat'] ?? ''));
     if ($nom === '') {
-        $erreurs['nom'] = 'le nom est obligatoire';
+        $erreurs['nom'] = 'Le nom est obligatoire.';
     } elseif (mb_strlen($nom) > 255) {
-        $erreurs['nom'] = 'le nom ne doit pas dépasser 255 caractères';
+        $erreurs['nom'] = 'Le nom ne doit pas dépasser 255 caractères.';
     }
     if ($description === '') {
-        $erreurs['description'] = 'la description est obligatoire';
+        $erreurs['description'] = 'La description est obligatoire.';
     }
     if ($categorieId === '') {
-        $erreurs['categorie'] = 'une catégorie est obligatoire';
+        $erreurs['categorie'] = 'La catégorie est obligatoire.';
     } elseif (!in_array($categorieId, $categorieIdExiste)) {
-        $erreurs['categorie'] = 'la categorie doit correspondre a une existante';
+        $erreurs['categorie'] = "La catégorie choisie n'existe pas.";
     }
     if ($etat === '') {
-        $erreurs['etat'] = "l'etat est obligatoire";
+        $erreurs['etat'] = "L'état est obligatoire.";
     } elseif (!in_array($etat, ETAT_AUTORISE)) {
-        $erreurs['etat'] = "l'etat doit correspondre a un existant";
+        $erreurs['etat'] = "L'état choisi n'existe pas.";
     }
     // Photo traitée seulement si le reste est valide, pour ne pas garder de fichier inutile
     if (empty($erreurs)) {
@@ -61,10 +61,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $erreurs['photo'] = $erreursPhoto;
             } elseif ($photo === null && !$modification) {
                 // Photo obligatoire à l'ajout seulement : en modification, pas de nouvelle photo = on garde l'ancienne
-                $erreurs['photo'] = 'la photo est obligatoire';
+                $erreurs['photo'] = 'La photo est obligatoire.';
             }
         } else {
-            $erreurs['photo'] = 'ne pas touché a la photo';
+            $erreurs['photo'] = "La photo n'a pas été reçue, réessaie.";
         }
         if (empty($erreurs)) {
             if ($modification) {
@@ -82,11 +82,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 // La date d'ajout et le statut « retiré » ne changent pas
                 requete('UPDATE `outils` SET nom = ?, photo = ?, description = ?, etat = ?, categories_id = ? WHERE id = ?',
                         [$nom, $photo, $description, $etat, $categorieId, $id]);
-                flash("l'outil $nom a bien été modifié");
+                flash("L'outil « $nom » a bien été modifié.");
             } else {
                 requete('INSERT INTO `outils` (nom, photo, description, etat, date_ajout, categories_id) VALUES (?,?,?,?,?,?)',
                         ([$nom, $photo, $description, $etat, date('Y-m-d'), $categorieId]));
-                flash("l'outil $nom a bien été ajouté");
+                flash("L'outil « $nom » a bien été ajouté.");
             }
             redirect(url('admin/outils.php'));
         }

@@ -43,6 +43,8 @@ Se connecter avec le compte bénévole, puis aller sur <http://localhost/bricoth
 
 Aucun lien public ne mène à l'administration, volontairement. Un visiteur ou un membre qui tape cette adresse voit la même page « Page introuvable » qu'une adresse inexistante : il ne peut pas deviner que l'administration existe. La protection elle-même est faite côté serveur, en haut de chaque page d'administration (`exiger_benevole()`).
 
+Les comptes bénévoles sont attribués par l'association : on ne peut pas le devenir en s'inscrivant. Pour donner ce rôle à un membre, passer sa colonne `est_benevole` à 1 dans phpMyAdmin.
+
 ## Fonctionnalités obligatoires
 
 | | Fonctionnalité | Où | État |
@@ -101,7 +103,7 @@ En plus du cahier des charges : formulaire de contact avec lecture des messages 
 - **Un bénévole est un membre** (colonne `est_benevole`) : il se connecte comme les autres et peut lui-même emprunter.
 - **Retraits et retours se font un mercredi ou un samedi**, les seuls jours de permanence du local.
 - **Un outil actuellement emprunté n'est pas réservable** tant qu'il n'est pas revenu au local.
-- **Retirer un outil du catalogue annule ses réservations en attente** ; ses membres voient la demande passer à « Annulé ».
+- **Retirer un outil du catalogue annule ses réservations en attente** ; les membres concernés voient leur demande passer à « Annulé ».
 - **Textes échappés à l'entrée** (méthode demandée par notre formateur) : ils sont stockés en base sous forme échappée (une apostrophe devient `&#039;`) et affichés tels quels.
 
 ## Arborescence
