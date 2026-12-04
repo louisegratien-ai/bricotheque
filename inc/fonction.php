@@ -31,6 +31,23 @@ function url(string $chemin = ''): string
     return BASE_URL . ltrim($chemin, '/');
 }
 
+// Texte de la balise <meta name="description"> (résumé de la page affiché par les moteurs de recherche).
+// Les textes venant de la base sont déjà échappés : on les remet en texte brut, on coupe proprement
+// entre deux mots vers 160 caractères (longueur affichée par Google), puis on échappe pour l'attribut HTML.
+function meta_description(string $texte): string
+{
+    $texte = trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode($texte, ENT_QUOTES, 'UTF-8'))));
+    if (mb_strlen($texte) > 160) {
+        $texte = mb_substr($texte, 0, 157);
+        $espace = mb_strrpos($texte, ' ');
+        if ($espace) {
+            $texte = mb_substr($texte, 0, $espace);
+        }
+        $texte = rtrim($texte, ' ,;:.') . '…';
+    }
+    return e($texte);
+}
+
 // Redirige vers une autre page et arrête le script (sinon la suite de la page s'exécuterait quand même).
 #[NoReturn]
 function redirect(string $chemin): void

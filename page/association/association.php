@@ -3,6 +3,7 @@
 // et derniers outils arrivés.
 require __DIR__ . '/../../inc/fonction.php';
 $titre = "L'association";
+$metaDescription = "Fonctionnement de La Bricothèque : réservation en ligne, retrait et retour au local de Rouen le mercredi ou le samedi, adhésion à 15 € par an.";
 
 // 6 derniers outils ajoutés, et chiffres affichés dans la présentation
 $derniers = db()->query(sql_outils() . ' ORDER BY o.date_ajout DESC, o.id DESC LIMIT 6')->fetchAll();

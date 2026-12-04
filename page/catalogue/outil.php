@@ -54,6 +54,8 @@ $avis = requete("SELECT a.*, m.pseudo FROM avis a
 $moyenne = $avis ? array_sum(array_column($avis, 'note')) / count($avis) : null;
 
 $titre = $outil['nom'];
+// Description de la fiche : nom et description de l'outil (coupée proprement par meta_description())
+$metaDescription = $outil['nom'] . ' à emprunter à La Bricothèque (Rouen) : ' . $outil['description'];
 require __DIR__ . '/../../inc/header.php';
 ?>
 <p><a href="<?= e(url('page/catalogue/catalogue.php?cat=' . (int) $outil['categories_id'])) ?>" class="retour">← Retour au catalogue</a></p>

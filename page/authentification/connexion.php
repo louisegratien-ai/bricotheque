@@ -30,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $titre = 'Connexion';
+$metaDescription = "Connexion à l'espace membre de La Bricothèque pour réserver des outils et suivre ses emprunts.";
 require __DIR__ . '/../../inc/header.php';
 ?>
 <section class="carte formulaire">

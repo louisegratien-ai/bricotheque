@@ -67,6 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $titre = 'Créer un compte';
+$metaDescription = "Création d'un compte gratuit sur La Bricothèque pour réserver des outils en ligne à Rouen. L'adhésion de 15 € par an se règle au local.";
 require __DIR__ . '/../../inc/header.php';
 ?>
 <section class="carte formulaire">

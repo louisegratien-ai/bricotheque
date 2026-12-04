@@ -3,6 +3,7 @@
 // dans la table messages, que les bénévoles lisent dans admin/messages.php.
 require __DIR__ . '/../../inc/fonction.php';
 $titre = 'Contact';
+$metaDescription = 'Contacter La Bricothèque : adresse du local à Rouen, horaires des permanences, téléphone et formulaire de contact.';
 
 
 $moi = user() ? requete('SELECT pseudo, email FROM membres WHERE id = ?', [user()['id']])->fetch() : null;
