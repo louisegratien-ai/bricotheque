@@ -1,6 +1,6 @@
 <?php
 // En-tête commun à toutes les pages : <head>, logo, menu (public ou gestion), compte et bascule de thème.
-// Avant de l'inclure, la page définit $titre (titre de l'onglet).
+// Avant de l'inclure, la page définit $titre (titre de l'onglet) et $metaDescription (résumé pour les moteurs de recherche).
 require_once __DIR__ . '/fonction.php';
 require_once __DIR__ . '/icones.php';
 $theme = theme_actuel();
@@ -30,6 +30,8 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
     <?php if ($modeGestion): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
     <?php // $titre n'est pas réechappé : il vient soit d'un texte fixe, soit de la base (déjà échappé à l'entrée) ?>
     <title><?= ($titre ?? 'Accueil') . ($modeGestion ? ' – Gestion' : '') . ' – La Bricothèque' ?></title>
+    <?php // Description propre à chaque page, ou texte général si la page n'en définit pas (admin, page 404...) ?>
+    <meta name="description" content="<?= meta_description($metaDescription ?? "La Bricothèque, association de prêt d'outils à Rouen : catalogue en ligne, réservation et suivi des emprunts.") ?>">
     <link rel="icon" href="<?= e(url('img/logo.png')) ?>">
     <link rel="stylesheet" href="<?= e(url('css/style.css')) ?>">
 </head>

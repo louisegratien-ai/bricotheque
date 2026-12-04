@@ -2,6 +2,7 @@
 // Accueil (F1) : présentation de l'association et outils récemment ajoutés au catalogue.
 require __DIR__ . '/inc/fonction.php';
 $titre = 'Accueil';
+$metaDescription = "Association de quartier à Rouen, La Bricothèque prête perceuses, scies, ponceuses et outils de jardin à ses adhérents pour 15 € par an.";
 
 // Les 3 outils les plus récemment ajoutés, mis en avant
 $vedettes = db()->query(sql_outils() . ' ORDER BY o.date_ajout DESC, o.id DESC LIMIT 3')->fetchAll();
