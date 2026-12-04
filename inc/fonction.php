@@ -131,7 +131,7 @@ function flash(string $message, string $type = 'succes'): void
 function afficher_flash(): void
 {
     foreach ($_SESSION['flash'] ?? [] as $f) {
-        echo '<p class="alerte alerte-' . e($f['type']) . '" role="status">' . e($f['message']) . '</p>';
+        echo '<p class="alerte alerte-' . $f['type'] . '" role="status">' . $f['message'] . '</p>';
     }
     unset($_SESSION['flash']);
 }
@@ -160,21 +160,21 @@ function sql_outils(): string
 {
     return "SELECT o.*, c.nom AS categorie,
                    CASE WHEN EXISTS (SELECT 1 FROM emprunts em
-                                     WHERE em.outil_id = o.id AND em.statut = 'en_cours')
+                                     WHERE em.outils_id = o.id AND em.statut = 'en_cours')
                         THEN 0 ELSE 1 END AS disponible
             FROM outils o
-            JOIN categories c ON c.id = o.categorie_id
-            WHERE o.actif = 1";
+            JOIN categories c ON c.id = o.categories_id
+            WHERE o.retirer = 0";
 }
 
 function outil_en_cours_emprunt(int $outilId): bool
 {
-    return (int) requete("SELECT COUNT(*) FROM emprunts WHERE outil_id = ? AND statut = 'en_cours'", [$outilId])->fetchColumn() > 0;
+    return (int) requete("SELECT COUNT(*) FROM emprunts WHERE outils_id = ? AND statut = 'en_cours'", [$outilId])->fetchColumn() > 0;
 }
 
 function photo_outil(?string $photo): string
 {
-    return $photo ? url('uploads/' . $photo) : url('img/outil-defaut.svg');
+    return $photo ? url('uploads/' . $photo) : url('uploads/placeholder-outil.png');
 }
 
 
@@ -276,21 +276,21 @@ function erreurs_reservation(int $membreId, array $outil, string $debut, string 
 
 
     $retards = requete("SELECT COUNT(*) FROM emprunts
-                        WHERE membre_id = ? AND statut = 'en_cours' AND date_retour_prevue < ?", [$membreId, $auj])->fetchColumn();
+                        WHERE membres_id = ? AND statut = 'en_cours' AND date_retour_prevue < ?", [$membreId, $auj])->fetchColumn();
     if ($retards > 0) {
         $erreurs[] = "Tu as un emprunt en retard : tu pourras de nouveau réserver après l'avoir rapporté au local.";
     }
 
 
     $actifs = requete("SELECT COUNT(*) FROM emprunts
-                       WHERE membre_id = ? AND statut IN ('en_attente', 'en_cours')", [$membreId])->fetchColumn();
+                       WHERE membres_id = ? AND statut IN ('en_attente', 'en_cours')", [$membreId])->fetchColumn();
     if ($actifs >= MAX_EMPRUNTS) {
         $erreurs[] = 'Tu as déjà ' . MAX_EMPRUNTS . ' réservations ou emprunts en cours (maximum autorisé).';
     }
 
     if (!$erreurs) {
         $chevauchement = requete("SELECT COUNT(*) FROM emprunts
-                                  WHERE outil_id = ? AND statut IN ('en_attente', 'en_cours')
+                                  WHERE outils_id = ? AND statut IN ('en_attente', 'en_cours')
                                     AND date_debut <= ? AND date_retour_prevue >= ?", [$outil['id'], $fin, $debut])->fetchColumn();
         if ($chevauchement > 0) {
             $erreurs[] = "L'outil est déjà réservé sur une partie de cette période. Choisis d'autres dates.";

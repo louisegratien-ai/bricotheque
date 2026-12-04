@@ -55,8 +55,8 @@ CREATE TABLE IF NOT EXISTS `bricotheque`.`outils` (
   `etat` VARCHAR(255) NULL,
   `date_ajout` DATE NULL,
   `categories_id` INT NOT NULL,
-  `retirer` TINYINT NULL DEFAULT 0,
-  PRIMARY KEY (`id`, `categories_id`),
+  `retirer` TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
   INDEX `fk_outils_ccategories_idx` (`categories_id` ASC),
   CONSTRAINT `fk_outils_ccategories`
     FOREIGN KEY (`categories_id`)
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS `bricotheque`.`emprunts` (
   `statut` VARCHAR(255) NULL,
   `membres_id` INT NOT NULL,
   `outils_id` INT NOT NULL,
-  PRIMARY KEY (`id`, `membres_id`, `outils_id`),
+  PRIMARY KEY (`id`),
   INDEX `fk_emprunts_mebres1_idx` (`membres_id` ASC),
   INDEX `fk_emprunts_outils1_idx` (`outils_id` ASC),
   CONSTRAINT `fk_emprunts_mebres1`
@@ -102,11 +102,33 @@ CREATE TABLE IF NOT EXISTS `bricotheque`.`avis` (
   `note` TINYINT NOT NULL,
   `commentaire` LONGTEXT NULL,
   `emprunts_id` INT NOT NULL,
-  PRIMARY KEY (`id`, `emprunts_id`),
+  PRIMARY KEY (`id`),
   INDEX `fk_avis_emprunts1_idx` (`emprunts_id` ASC),
   CONSTRAINT `fk_avis_emprunts1`
     FOREIGN KEY (`emprunts_id`)
     REFERENCES `bricotheque`.`emprunts` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `bricotheque`.`messages`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`messages` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `nom` VARCHAR(255) NOT NULL,
+  `email` VARCHAR(255) NOT NULL,
+  `sujet` VARCHAR(255) NOT NULL,
+  `contenu` TEXT NOT NULL,
+  `date_envoi` DATETIME NOT NULL,
+  `traite` TINYINT NOT NULL DEFAULT 0,
+  `membres_id` INT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `fk_messages_membres1_idx` (`membres_id` ASC),
+  CONSTRAINT `fk_messages_membres1`
+    FOREIGN KEY (`membres_id`)
+    REFERENCES `bricotheque`.`membres` (`id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
