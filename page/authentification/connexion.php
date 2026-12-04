@@ -1,4 +1,5 @@
 <?php
+// Connexion (F5) avec l'e-mail et le mot de passe.
 require __DIR__ . '/../../inc/fonction.php';
 
 // Un membre déjà connecté n'a rien à faire sur cette page
@@ -31,28 +32,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $titre = 'Connexion';
 require __DIR__ . '/../../inc/header.php';
 ?>
-<h1>Connexion</h1>
+<section class="carte formulaire">
+    <h1>Connexion</h1>
 
-<?php if ($erreur): ?>
-    <p class="alerte alerte-erreur" role="alert"><?= e($erreur) ?></p>
-<?php endif; ?>
+    <?php if ($erreur): ?>
+        <p class="alerte alerte-erreur" role="alert"><?= e($erreur) ?></p>
+    <?php endif; ?>
 
-<form method="post" action="connexion.php">
-    <?= csrf_champ() ?>
+    <form method="post" action="connexion.php">
+        <?= csrf_champ() ?>
 
-    <div class="champ">
-        <label for="email">E-mail</label>
-        <input type="email" id="email" name="email" value="<?= e($email) ?>" autocomplete="email">
-    </div>
+        <div class="champ">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" value="<?= $email ?>" autocomplete="email">
+        </div>
 
-    <div class="champ">
-        <label for="mdp">Mot de passe</label>
-        <input type="password" id="mdp" name="mdp" autocomplete="current-password">
-    </div>
+        <div class="champ">
+            <label for="mdp">Mot de passe</label>
+            <input type="password" id="mdp" name="mdp" autocomplete="current-password">
+        </div>
 
-    <button type="submit" class="btn">Se connecter</button>
-</form>
+        <button type="submit" class="btn btn-large">Se connecter</button>
+    </form>
 
-<p>Pas encore de compte ? <a href="inscription.php">Créer un compte</a></p>
+    <p class="centre">Pas encore de compte ? <a href="inscription.php">Créer un compte</a></p>
+</section>
 
 <?php require __DIR__ . '/../../inc/footer.php'; ?>

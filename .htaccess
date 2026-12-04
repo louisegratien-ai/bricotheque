@@ -1,0 +1,25 @@
+# =====================================================================
+# Réglages Apache du site
+# Le chemin /bricotheque/ est à adapter pour la mise en ligne (comme BASE_URL).
+# =====================================================================
+
+# Toute adresse inexistante affiche notre page 404 (la même que l'admin refusée)
+ErrorDocument 404 /bricotheque/404.php
+
+# Pas de liste des fichiers dans les dossiers sans index.php
+Options -Indexes
+
+RewriteEngine On
+
+# Répond « introuvable » (404) plutôt que « interdit » (403), pour ne rien révéler :
+# - fichiers et dossiers cachés (.git, .idea, .gitignore...)
+RewriteRule (^|/)\. - [R=404,L]
+# - export SQL de la base (structure et données de test, avec les mots de passe hashés)
+RewriteRule \.sql$ - [R=404,L]
+# - fichiers internes, qui ne sont pas des pages (ils sont inclus par PHP, pas appelés par le navigateur)
+RewriteRule ^(inc|config)(/|$) - [R=404,L]
+# - dossiers de ressources appelés seuls, sans nom de fichier
+RewriteRule ^(css|img|uploads)/?$ - [R=404,L]
+RewriteRule ^page(/[^/]+)?/?$ - [R=404,L]
+# - dossier admin tapé sans le / final (sinon Apache redirige vers admin/, ce qui trahirait son existence)
+RewriteRule ^admin$ - [R=404,L]

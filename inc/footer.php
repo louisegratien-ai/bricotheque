@@ -1,12 +1,15 @@
+<?php
+// Pied de page commun : navigation, permanences, adresse et contact. Ferme le <main> ouvert par header.php.
+?>
 </main>
 <footer class="pied">
     <div class="conteneur pied-inner">
         <nav class="pied-nav" aria-label="Pied de page">
             <h3>Navigation</h3>
             <a href="<?= e(url('index.php')) ?>">Accueil</a>
-            <a href="<?= e(url('association.php')) ?>">L'association</a>
-            <a href="<?= e(url('catalogue.php')) ?>">Catalogue</a>
-            <a href="<?= e(url('contact.php')) ?>">Contact</a>
+            <a href="<?= e(url('page/association/association.php')) ?>">L'association</a>
+            <a href="<?= e(url('page/catalogue/catalogue.php')) ?>">Catalogue</a>
+            <a href="<?= e(url('page/association/contact.php')) ?>">Contact</a>
         </nav>
         <div class="pied-infos">
             <img src="<?= e(url('img/logo.png')) ?>" alt="La Bricothèque" class="pied-logo">
