@@ -56,7 +56,7 @@ Aucun lien public ne mène à l'administration, volontairement. Un visiteur ou u
 | F7 | Suivre ses emprunts | `page/membre/mes-emprunts.php` | ✅ |
 | F8 | Annuler une réservation | `page/membre/mes-emprunts.php` | ✅ |
 | F9 | Accéder à l'administration | `admin/` | ✅ |
-| F10 | Gérer le catalogue | `admin/outils.php`, `admin/outilForm.php`, `admin/retirerOutil.php`, `admin/categorie.php` | ✅ ajout, retrait, catégories – ⚠️ modification en cours |
+| F10 | Gérer le catalogue | `admin/outils.php`, `admin/outilForm.php`, `admin/retirerOutil.php`, `admin/categorie.php` | ✅ ajout, modification (avec remplacement de la photo), retrait, catégories |
 | F11 | Gérer les emprunts | `admin/emprunts.php` | ✅ |
 | F12 | Repérer les retards | `admin/emprunts.php`, `admin/index.php` | ✅ |
 

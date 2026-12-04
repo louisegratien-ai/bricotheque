@@ -1,18 +1,25 @@
 <?php
 // Administration – formulaire d'un outil (F10). Sans id : ajout d'un outil avec sa photo (RG10).
-// Avec ?id= dans l'adresse : chargement de l'outil à modifier.
+// Avec ?id= dans l'adresse : modification de l'outil (photo facultative : sans nouvelle photo, on garde l'ancienne).
 require __DIR__ . '/../inc/fonction.php';
 
 exiger_benevole();
 
 $id = (int)($_GET['id'] ?? 0);
-if ($id !== 0){
+// Mode modification si un id est passé dans l'adresse, sinon mode ajout
+$modification = $id !== 0;
+if ($modification){
     $outils = requete('SELECT `nom`, `description`, `etat`, `categories_id`, `photo` FROM `outils` WHERE `id` = (?)', [$id])->fetch();
     if (!$outils) {
         flash("cet outil n'existe pas", 'erreur');
         redirect(url('admin/outils.php'));
     }
-
+    // Formulaire prérempli avec les valeurs actuelles (déjà échappées en base).
+    // À l'envoi, le bloc POST les remplace par les valeurs tapées.
+    $nom = $outils['nom'];
+    $description = $outils['description'];
+    $categorieId = $outils['categories_id'];
+    $etat = $outils['etat'];
 }
 
 
@@ -28,6 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $etat = trim(e($_POST['etat'] ?? ''));
     if ($nom === '') {
         $erreurs['nom'] = 'le nom est obligatoire';
+    } elseif (mb_strlen($nom) > 255) {
+        $erreurs['nom'] = 'le nom ne doit pas dépasser 255 caractères';
     }
     if ($description === '') {
         $erreurs['description'] = 'la description est obligatoire';
@@ -50,30 +59,49 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $photo = enregistrer_photo($fichier, $erreursPhoto);
             if ($erreursPhoto !== null) {
                 $erreurs['photo'] = $erreursPhoto;
-            } elseif ($photo === null) {
+            } elseif ($photo === null && !$modification) {
+                // Photo obligatoire à l'ajout seulement : en modification, pas de nouvelle photo = on garde l'ancienne
                 $erreurs['photo'] = 'la photo est obligatoire';
             }
         } else {
             $erreurs['photo'] = 'ne pas touché a la photo';
         }
         if (empty($erreurs)) {
-            requete('INSERT INTO `outils` (nom, photo, description, etat, date_ajout, categories_id) VALUES (?,?,?,?,?,?)',
-                    ([$nom, $photo, $description, $etat, date('Y-m-d'), $categorieId]));
-            flash("l'outil $nom a bien été ajouté");
+            if ($modification) {
+                if ($photo !== null) {
+                    // Nouvelle photo : l'ancienne est supprimée du dossier uploads,
+                    // sauf si un autre outil utilise le même fichier (ex. image de test commune)
+                    $photoPartagee = requete('SELECT COUNT(*) FROM `outils` WHERE `photo` = ? AND `id` <> ?', [$outils['photo'], $id])->fetchColumn() > 0;
+                    if (!$photoPartagee) {
+                        supprimer_photo($outils['photo']);
+                    }
+                } else {
+                    // Pas de nouvelle photo : on garde l'ancienne
+                    $photo = $outils['photo'];
+                }
+                // La date d'ajout et le statut « retiré » ne changent pas
+                requete('UPDATE `outils` SET nom = ?, photo = ?, description = ?, etat = ?, categories_id = ? WHERE id = ?',
+                        [$nom, $photo, $description, $etat, $categorieId, $id]);
+                flash("l'outil $nom a bien été modifié");
+            } else {
+                requete('INSERT INTO `outils` (nom, photo, description, etat, date_ajout, categories_id) VALUES (?,?,?,?,?,?)',
+                        ([$nom, $photo, $description, $etat, date('Y-m-d'), $categorieId]));
+                flash("l'outil $nom a bien été ajouté");
+            }
             redirect(url('admin/outils.php'));
-
         }
     }
 }
 
-$titre = 'Ajouter un outil';
+$titre = $modification ? 'Modifier un outil' : 'Ajouter un outil';
 require __DIR__ . '/../inc/header.php';
 ?>
-    <h1>Ajouter un outil</h1>
+    <h1><?= $titre ?></h1>
 
     <p><a href="<?= e(url('admin/outils.php')) ?>">← Retour à la liste</a></p>
 
-    <form method="post" action="outilForm.php" enctype="multipart/form-data">
+    <?php // En modification, l'id reste dans l'adresse d'envoi, sinon la page repasserait en mode ajout ?>
+    <form method="post" action="<?= e(url('admin/outilForm.php' . ($modification ? '?id=' . $id : ''))) ?>" enctype="multipart/form-data">
         <?= csrf_champ() ?>
 
         <div class="champ">
@@ -114,13 +142,16 @@ require __DIR__ . '/../inc/header.php';
         </div>
 
         <div class="champ">
-            <label for="photo">Photo (JPG, PNG ou WebP, 2 Mo maximum)</label>
+            <label for="photo">Photo (JPG, PNG ou WebP, 2 Mo maximum<?= $modification ? ' – laisser vide pour garder la photo actuelle' : '' ?>)</label>
+            <?php if ($modification): ?>
+                <img src="<?= e(photo_outil($outils['photo'])) ?>" alt="Photo actuelle" width="120">
+            <?php endif; ?>
             <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"
                    class="<?= classe_champ($erreurs, 'photo') ?>">
             <?= erreur_champ($erreurs, 'photo') ?>
         </div>
 
-        <button type="submit" class="btn">Ajouter l'outil</button>
+        <button type="submit" class="btn"><?= $modification ? 'Enregistrer les modifications' : "Ajouter l'outil" ?></button>
     </form>
 
 <?php
