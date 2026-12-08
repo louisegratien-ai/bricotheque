@@ -54,6 +54,7 @@ function lien_menu(string $chemin, string $libelle, bool $actif, string $classe 
                     <?= lien_menu('admin/outils.php', 'Outils', in_array($pageCourante, ['outils.php', 'outilForm.php'])) ?>
                     <?= lien_menu('admin/categorie.php', 'Catégories', $pageCourante === 'categorie.php') ?>
                     <?= lien_menu('admin/membres.php', 'Membres', $pageCourante === 'membres.php') ?>
+                    <?= lien_menu('admin/adhesion.php', 'Adhésion', $pageCourante === 'adhesion.php') ?>
                     <?= lien_menu('admin/messages.php', 'Messages', $pageCourante === 'messages.php', '', $nbMessages) ?>
                 <?php endif; ?>
             </nav>

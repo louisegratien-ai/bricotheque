@@ -34,6 +34,8 @@ define('UPLOAD_MAX', 2 * 1024 * 1024);
 define('ETAT_AUTORISE', ['neuf', 'bon', 'usé']);
 // Fuseau horaire de Paris : indispensable pour calculer les retards au bon jour
 date_default_timezone_set('Europe/Paris');
+define('COTISATION', 15);
+define('MOYEN_PAIEMENT', ['cheque' => 'Chèque', 'especes' => 'Espèces']);
 
 // Session démarrée une seule fois pour toutes les pages (connexion, messages flash, jeton CSRF)
 if (session_status() === PHP_SESSION_NONE) {
