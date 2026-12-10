@@ -2,12 +2,12 @@
 
 Site de prêt d'outils d'une association de quartier rouennaise : catalogue, réservations et gestion des emprunts.
 
-Projet réalisé en binôme dans le cadre de la formation développement web à Need for School (Rouen).
+Projet réalisé dans le cadre de la formation développement web à Need for School (Rouen) : en binôme la première semaine, puis seule pour la deuxième semaine (lot 2).
 
 ## Équipe
 
-- Louise Gratien
-- Valentin Leclerc
+- Louise Gratien : les deux semaines (socle F1 à F12, options et lot 2)
+- Valentin Leclerc : première semaine (socle et options)
 
 ## Technologies
 
@@ -29,12 +29,13 @@ Si le dossier n'est pas `htdocs/bricotheque`, ou pour une mise en ligne, adapter
 
 Mot de passe identique pour tous les comptes : **`Brico2026`**
 
-| Rôle | E-mail | Pour tester |
-|---|---|---|
-| Bénévole | `marc@exemple.fr` | l'administration (voir ci-dessous) |
-| Membre | `camille@exemple.fr` | a un emprunt **en retard** : ne peut plus réserver (RG7) |
-| Membre | `yanis@exemple.fr` | un emprunt en cours (retour prévu le 05/12/2026 : il apparaît en retard après cette date) et une demande en attente |
-| Membre | `lucie@exemple.fr` | une demande en attente ; peut encore réserver (pour tester une réservation) |
+| Rôle | E-mail | Cotisation (L1) | Pour tester |
+|---|---|---|---|
+| Bénévole | `marc@exemple.fr` | 2026 et 2027 | l'administration (voir ci-dessous) |
+| Membre | `camille@exemple.fr` | 2026 | a un emprunt **en retard** : ne peut plus réserver (RG7) |
+| Membre | `yanis@exemple.fr` | 2026 | un emprunt **en retard** depuis le 05/12/2026 et une demande en attente |
+| Membre | `lucie@exemple.fr` | 2026 et 2027 | une demande en attente ; peut réserver (pour tester une réservation) |
+| Membre | `hugo@exemple.fr` | **aucune** | cotisation non réglée : peut consulter le catalogue mais pas réserver (L1) |
 
 ## Accès à l'administration
 
@@ -48,7 +49,7 @@ Les comptes bénévoles sont attribués par l'association : on ne peut pas le de
 
 - **Visiteur** : L'association, Catalogue, Contact, et les boutons Connexion et S'inscrire.
 - **Membre** : en plus, Mes emprunts et Mon profil, son pseudo (« Bonjour, … ») et le bouton Déconnexion.
-- **Bénévole** : sur le site, le menu du membre avec le badge « Bénévole » ; dans l'administration, le menu de gestion (Accueil, Emprunts, Outils, Catégories, Membres, Messages) sous le bandeau « Mode gestion ».
+- **Bénévole** : sur le site, le menu du membre avec le badge « Bénévole » ; dans l'administration, le menu de gestion (Accueil, Emprunts, Outils, Catégories, Membres, Adhésion, Messages) sous le bandeau « Mode gestion ».
 
 ## Fonctionnalités obligatoires
 
@@ -93,6 +94,24 @@ Les comptes bénévoles sont attribués par l'association : on ne peut pas le de
 
 En plus du cahier des charges : formulaire de contact avec lecture des messages dans l'administration, thème clair / sombre, page 404 personnalisée.
 
+## Lot 2 (deuxième semaine)
+
+Le schéma de la base (papier et Workbench) a été mis à jour pour tout le lot 2 avant de coder : les tables des fonctionnalités pas encore codées sont prêtes pour la suite.
+
+| | Fonctionnalité | État |
+|---|---|---|
+| L1 | Adhésions | ✅ voir le détail ci-dessous |
+| L2 | Entretien des outils | 🗂️ prévu dans la base (table `entretiens`, colonne `fini`), pas encore codé |
+| L3 | État au retour | 🗂️ prévu dans la base (colonnes `etat_retour` et `commentaire` de `emprunts`), pas encore codé |
+| L4 | Ateliers du samedi | 🗂️ prévu dans la base (tables `ateliers` et `inscriptions`), pas encore codé |
+| L5 | Catégories (renommer, supprimer) | ❌ non réalisé (ajout seulement, `admin/categorie.php`) |
+| L6 | Tableau de bord | ❌ non réalisé (l'accueil de l'administration affiche déjà les demandes à valider, les emprunts en cours et les retards) |
+
+**L1, les adhésions :**
+- `admin/adhesion.php` : un bénévole enregistre chaque paiement (membre, année, montant, date, espèces ou chèque) et voit les cotisations de l'année et la liste des membres pas à jour.
+- Un membre sans cotisation pour l'année en cours peut se connecter et consulter le catalogue, mais pas réserver : la fiche outil affiche un message à la place du formulaire, et `erreurs_reservation()` refuse la demande (fonction `cotisation_a_jour()` dans `inc/fonction.php`).
+- Le membre voit l'état de sa cotisation en haut de « Mes emprunts ».
+
 ## Sécurité
 
 - Mots de passe hashés (`password_hash` / `password_verify`), jamais enregistrés en clair.
@@ -109,6 +128,9 @@ En plus du cahier des charges : formulaire de contact avec lecture des messages 
 - **Retraits et retours se font un mercredi ou un samedi**, les seuls jours de permanence du local.
 - **Un outil actuellement emprunté n'est pas réservable** tant qu'il n'est pas revenu au local.
 - **Retirer un outil du catalogue annule ses réservations en attente** ; les membres concernés voient leur demande passer à « Annulé ».
+- **Une cotisation par membre et par année civile** : contrainte `UNIQUE` sur le couple membre + année, vérifiée aussi en PHP pour afficher un message clair. Elle peut être réglée d'avance pour l'année suivante, mais pas enregistrée pour une année passée ; le montant ne peut pas dépasser la cotisation (15 €).
+- **Les bénévoles cotisent aussi** : ce sont des membres. Sans cotisation, ils gèrent l'administration mais ne peuvent pas réserver.
+- **Une cotisation non renouvelée ne bloque que les nouvelles réservations** : les emprunts en cours et les demandes déjà enregistrées ne sont pas annulés.
 - **Textes échappés à l'entrée** (méthode demandée par notre formateur) : ils sont stockés en base sous forme échappée (une apostrophe devient `&#039;`) et affichés tels quels.
 
 ## Arborescence
@@ -119,7 +141,7 @@ bricotheque/
 ├── 404.php              page introuvable
 ├── theme.php            bascule du thème clair / sombre
 ├── .htaccess            réglages Apache
-├── bricotheque.sql      base de données : structure et données de test (export phpMyAdmin)
+├── bricotheque.sql      base de données : structure (modèle Workbench, lot 2 compris) et données de test
 ├── admin/               administration (bénévoles)
 ├── config/              configuration et connexion à la base
 ├── inc/                 fonctions, en-tête, pied de page, carte outil

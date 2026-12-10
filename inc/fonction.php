@@ -170,6 +170,14 @@ function exiger_benevole(): void
     }
 }
 
+// L1 : le membre a-t-il payé sa cotisation de l'année en cours ?
+// Un membre pas à jour peut se connecter et consulter le catalogue, mais pas réserver.
+function cotisation_a_jour(int $membreId): bool
+{
+    $anneeEnCours = (int) date('Y');
+    return requete("SELECT COUNT(*) FROM `adhesions` WHERE `membres_id` = ? AND `annee` = ?", [$membreId, $anneeEnCours])->fetchColumn() > 0;
+}
+
 
 // Messages flash : enregistrés en session et affichés une seule fois, sur la page suivante (après une redirection).
 // afficher_flash() n'échappe pas : les messages sont du texte fixe ou des valeurs déjà échappées à l'entrée.
@@ -350,6 +358,12 @@ function erreurs_reservation(int $membreId, array $outil, string $debut, string 
                         WHERE membres_id = ? AND statut = 'en_cours' AND date_retour_prevue < ?", [$membreId, $auj])->fetchColumn();
     if ($retards > 0) {
         $erreurs[] = "Tu as un emprunt en retard : tu pourras de nouveau réserver après l'avoir rapporté au local.";
+    }
+
+
+    // L1 : cotisation de l'année en cours obligatoire pour réserver
+    if (!cotisation_a_jour($membreId)) {
+        $erreurs[] = 'Ta cotisation ' . date('Y') . " n'est pas encore réglée : passe la payer au local pendant une permanence pour pouvoir réserver.";
     }
 
 
