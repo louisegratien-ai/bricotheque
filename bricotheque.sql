@@ -1,66 +1,227 @@
--- phpMyAdmin SQL Dump
--- version 5.2.3
--- https://www.phpmyadmin.net/
---
--- Hôte : 127.0.0.1
--- Généré le : ven. 04 déc. 2026 à 14:29
--- Version du serveur : 10.11.19-MariaDB
--- Version de PHP : 8.5.13
+-- =====================================================================
+-- La Bricothèque : base de données complète (structure et données de test)
+-- Structure : modèle MySQL Workbench, lot 2 compris (adhésions, entretiens, ateliers, état au retour).
+-- À importer dans phpMyAdmin (onglet Importer), sans base `bricotheque` existante.
+-- Comptes de test, mot de passe Brico2026 : marc@exemple.fr (bénévole),
+-- camille@, yanis@, lucie@ et hugo@exemple.fr (membres).
+-- =====================================================================
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
+SET NAMES utf8mb4;
+
+SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
+SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
+SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
+
+-- -----------------------------------------------------
+-- Schema bricotheque
+-- -----------------------------------------------------
+
+-- -----------------------------------------------------
+-- Schema bricotheque
+-- -----------------------------------------------------
+CREATE SCHEMA IF NOT EXISTS `bricotheque` DEFAULT CHARACTER SET utf8 ;
+USE `bricotheque` ;
+
+-- -----------------------------------------------------
+-- Table `bricotheque`.`membres`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`membres` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `pseudo` VARCHAR(255) NOT NULL,
+  `email` VARCHAR(255) NOT NULL,
+  `mdp` VARCHAR(255) NOT NULL,
+  `est_benevole` TINYINT NOT NULL DEFAULT 0,
+  `date_inscription` DATE NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `pseudo_UNIQUE` (`pseudo` ASC),
+  UNIQUE INDEX `email_UNIQUE` (`email` ASC))
+ENGINE = InnoDB;
 
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+-- -----------------------------------------------------
+-- Table `bricotheque`.`categories`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`categories` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `nom` VARCHAR(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE INDEX `nom_UNIQUE` (`nom` ASC))
+ENGINE = InnoDB;
 
---
--- Base de données : `bricotheque`
--- Crée la base, ses tables et les données de test (à importer sans base `bricotheque` existante).
--- Comptes de test, mot de passe Brico2026 : marc@exemple.fr (bénévole), camille@, yanis@, lucie@exemple.fr (membres).
---
-CREATE DATABASE IF NOT EXISTS `bricotheque` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `bricotheque`;
 
--- --------------------------------------------------------
+-- -----------------------------------------------------
+-- Table `bricotheque`.`outils`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`outils` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `nom` VARCHAR(255) NOT NULL,
+  `photo` VARCHAR(255) NULL,
+  `description` LONGTEXT NULL,
+  `etat` ENUM('neuf', 'bon', 'usé') NULL,
+  `date_ajout` DATE NULL,
+  `categories_id` INT NOT NULL,
+  `retirer` TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  INDEX `fk_outils_ccategories_idx` (`categories_id` ASC),
+  CONSTRAINT `fk_outils_ccategories`
+    FOREIGN KEY (`categories_id`)
+    REFERENCES `bricotheque`.`categories` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
 
---
--- Structure de la table `avis`
---
 
-CREATE TABLE `avis` (
-  `id` int(11) NOT NULL,
-  `note` tinyint(4) NOT NULL,
-  `commentaire` longtext DEFAULT NULL,
-  `emprunts_id` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+-- -----------------------------------------------------
+-- Table `bricotheque`.`emprunts`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`emprunts` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `date_demande` DATE NOT NULL,
+  `date_debut` DATE NULL,
+  `date_retour_prevue` DATE NULL,
+  `date_retour_reel` DATE NULL,
+  `statut` ENUM('en_attente', 'en_cours', 'rendu', 'annule') NULL,
+  `membres_id` INT NOT NULL,
+  `outils_id` INT NOT NULL,
+  `etat_retour` ENUM('identique', 'abime', 'incomplet') NULL,
+  `commentaire` LONGTEXT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `fk_emprunts_mebres1_idx` (`membres_id` ASC),
+  INDEX `fk_emprunts_outils1_idx` (`outils_id` ASC),
+  CONSTRAINT `fk_emprunts_mebres1`
+    FOREIGN KEY (`membres_id`)
+    REFERENCES `bricotheque`.`membres` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_emprunts_outils1`
+    FOREIGN KEY (`outils_id`)
+    REFERENCES `bricotheque`.`outils` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
 
---
--- Déchargement des données de la table `avis`
---
 
-INSERT INTO `avis` (`id`, `note`, `commentaire`, `emprunts_id`) VALUES
-(1, 5, 'Très efficace, j&#039;ai poncé tout mon parquet en un week-end.', 4),
-(2, 4, 'Pratique et précis, bien plus rapide qu&#039;un mètre ruban.', 5),
-(3, 5, 'Ma terrasse est comme neuve. Super service !', 8);
+-- -----------------------------------------------------
+-- Table `bricotheque`.`avis`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`avis` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `note` TINYINT NOT NULL,
+  `commentaire` LONGTEXT NULL,
+  `emprunts_id` INT NOT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `fk_avis_emprunts1_idx` (`emprunts_id` ASC),
+  CONSTRAINT `fk_avis_emprunts1`
+    FOREIGN KEY (`emprunts_id`)
+    REFERENCES `bricotheque`.`emprunts` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
 
--- --------------------------------------------------------
 
---
--- Structure de la table `categories`
---
+-- -----------------------------------------------------
+-- Table `bricotheque`.`adhesions`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`adhesions` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `annee` INT NOT NULL,
+  `montant` DECIMAL(6,2) NOT NULL,
+  `moyen` ENUM('cheque', 'especes') NOT NULL,
+  `membres_id` INT NOT NULL,
+  `date_paiement` DATE NOT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `fk_adhesions_membres1_idx` (`membres_id` ASC),
+  UNIQUE INDEX `membre_annee` (`annee` ASC, `membres_id` ASC),
+  CONSTRAINT `fk_adhesions_membres1`
+    FOREIGN KEY (`membres_id`)
+    REFERENCES `bricotheque`.`membres` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
 
-CREATE TABLE `categories` (
-  `id` int(11) NOT NULL,
-  `nom` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 
---
--- Déchargement des données de la table `categories`
---
+-- -----------------------------------------------------
+-- Table `bricotheque`.`ateliers`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`ateliers` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `titre` VARCHAR(255) NOT NULL,
+  `description` LONGTEXT NULL,
+  `date_heure` DATETIME NOT NULL,
+  `duree` INT NOT NULL,
+  `nb_place` INT NOT NULL,
+  PRIMARY KEY (`id`))
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `bricotheque`.`inscriptions`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`inscriptions` (
+  `ateliers_id` INT NOT NULL,
+  `membres_id` INT NOT NULL,
+  `viens` TINYINT NOT NULL DEFAULT 1,
+  `venu` TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`ateliers_id`, `membres_id`),
+  INDEX `fk_ateliers_has_membres_membres1_idx` (`membres_id` ASC),
+  INDEX `fk_ateliers_has_membres_ateliers1_idx` (`ateliers_id` ASC),
+  CONSTRAINT `fk_ateliers_has_membres_ateliers1`
+    FOREIGN KEY (`ateliers_id`)
+    REFERENCES `bricotheque`.`ateliers` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_ateliers_has_membres_membres1`
+    FOREIGN KEY (`membres_id`)
+    REFERENCES `bricotheque`.`membres` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `bricotheque`.`entretiens`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`entretiens` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `date` DATE NOT NULL,
+  `tache` VARCHAR(255) NOT NULL,
+  `cout` DECIMAL(6,2) NULL,
+  `outils_id` INT NOT NULL,
+  `fini` TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  INDEX `fk_entretiens_outils1_idx` (`outils_id` ASC),
+  CONSTRAINT `fk_entretiens_outils1`
+    FOREIGN KEY (`outils_id`)
+    REFERENCES `bricotheque`.`outils` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `bricotheque`.`messages`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bricotheque`.`messages` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `nom` VARCHAR(255) NOT NULL,
+  `email` VARCHAR(255) NOT NULL,
+  `sujet` VARCHAR(255) NOT NULL,
+  `contenu` LONGTEXT NOT NULL,
+  `date_envoi` DATETIME NOT NULL,
+  `traite` TINYINT NOT NULL DEFAULT 0,
+  `membres_id` INT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `fk_messages_membres1_idx` (`membres_id` ASC),
+  CONSTRAINT `fk_messages_membres1`
+    FOREIGN KEY (`membres_id`)
+    REFERENCES `bricotheque`.`membres` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- Données de test
+-- -----------------------------------------------------
 
 INSERT INTO `categories` (`id`, `nom`) VALUES
 (8, 'Échelles et escabeaux'),
@@ -72,109 +233,12 @@ INSERT INTO `categories` (`id`, `nom`) VALUES
 (3, 'Ponçage'),
 (2, 'Sciage');
 
--- --------------------------------------------------------
-
---
--- Structure de la table `emprunts`
---
-
-CREATE TABLE `emprunts` (
-  `id` int(11) NOT NULL,
-  `date_demande` date NOT NULL,
-  `date_debut` date DEFAULT NULL,
-  `date_retour_prevue` date DEFAULT NULL,
-  `date_retour_reel` date DEFAULT NULL,
-  `statut` varchar(255) DEFAULT NULL,
-  `membres_id` int(11) NOT NULL,
-  `outils_id` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-
---
--- Déchargement des données de la table `emprunts`
---
-
-INSERT INTO `emprunts` (`id`, `date_demande`, `date_debut`, `date_retour_prevue`, `date_retour_reel`, `statut`, `membres_id`, `outils_id`) VALUES
-(1, '2026-11-12', '2026-11-14', '2026-11-21', NULL, 'en_cours', 2, 5),
-(2, '2026-11-23', '2026-11-25', '2026-12-05', NULL, 'en_cours', 3, 31),
-(3, '2026-12-03', '2026-12-05', '2026-12-12', NULL, 'en_attente', 3, 1),
-(4, '2026-10-15', '2026-10-17', '2026-10-28', '2026-10-28', 'rendu', 2, 23),
-(5, '2026-11-05', '2026-11-07', '2026-11-11', '2026-11-11', 'rendu', 3, 60),
-(6, '2026-11-16', '2026-11-18', '2026-11-21', NULL, 'annule', 3, 13),
-(7, '2026-08-20', '2026-08-22', '2026-08-29', '2026-08-29', 'rendu', 2, 81),
-(8, '2026-09-30', '2026-10-03', '2026-10-07', '2026-10-07', 'rendu', 3, 67),
-(9, '2026-12-04', '2027-01-13', '2027-01-23', NULL, 'en_attente', 4, 50);
-
--- --------------------------------------------------------
-
---
--- Structure de la table `membres`
---
-
-CREATE TABLE `membres` (
-  `id` int(11) NOT NULL,
-  `pseudo` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `mdp` varchar(255) NOT NULL,
-  `est_benevole` tinyint(4) NOT NULL DEFAULT 0,
-  `date_inscription` date DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-
---
--- Déchargement des données de la table `membres`
---
-
 INSERT INTO `membres` (`id`, `pseudo`, `email`, `mdp`, `est_benevole`, `date_inscription`) VALUES
 (1, 'Marc', 'marc@exemple.fr', '$2y$10$2WtW8r65jferwiaq1cKJ4eNeGtpbMgYyue01JL.3hPLI3GrbcGy1G', 1, '2026-05-18'),
 (2, 'Camille', 'camille@exemple.fr', '$2y$10$2WtW8r65jferwiaq1cKJ4eNeGtpbMgYyue01JL.3hPLI3GrbcGy1G', 0, '2026-09-05'),
 (3, 'Yanis', 'yanis@exemple.fr', '$2y$10$2WtW8r65jferwiaq1cKJ4eNeGtpbMgYyue01JL.3hPLI3GrbcGy1G', 0, '2026-10-20'),
-(4, 'Lucie', 'lucie@exemple.fr', '$2y$10$2WtW8r65jferwiaq1cKJ4eNeGtpbMgYyue01JL.3hPLI3GrbcGy1G', 0, '2026-12-04');
-
--- --------------------------------------------------------
-
---
--- Structure de la table `messages`
---
-
-CREATE TABLE `messages` (
-  `id` int(11) NOT NULL,
-  `nom` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `sujet` varchar(255) NOT NULL,
-  `contenu` text NOT NULL,
-  `date_envoi` datetime NOT NULL,
-  `traite` tinyint(4) NOT NULL DEFAULT 0,
-  `membres_id` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-
---
--- Déchargement des données de la table `messages`
---
-
-INSERT INTO `messages` (`id`, `nom`, `email`, `sujet`, `contenu`, `date_envoi`, `traite`, `membres_id`) VALUES
-(1, 'Sophie Martin', 'sophie.martin@exemple.fr', 'Don de matériel', 'Bonjour, je déménage et j&#039;ai une scie sauteuse et une ponceuse en bon état. Est-ce que l&#039;association accepte les dons ? Merci !', '2026-12-02 10:37:06', 0, NULL),
-(2, 'Yanis', 'yanis@exemple.fr', 'Prolonger mon emprunt ?', 'Bonjour, est-il possible de garder la cisaille à haie une semaine de plus ? Personne d&#039;autre ne l&#039;a réservée. Merci.', '2026-12-04 05:37:06', 0, 3),
-(3, 'Camille', 'camille@exemple.fr', 'Horaires des fêtes', 'Bonjour, le local sera-t-il ouvert pendant les vacances de Noël ?', '2026-11-14 10:37:06', 1, 2);
-
--- --------------------------------------------------------
-
---
--- Structure de la table `outils`
---
-
-CREATE TABLE `outils` (
-  `id` int(11) NOT NULL,
-  `nom` varchar(255) NOT NULL,
-  `photo` varchar(255) DEFAULT NULL,
-  `description` longtext DEFAULT NULL,
-  `etat` varchar(255) DEFAULT NULL,
-  `date_ajout` date DEFAULT NULL,
-  `categories_id` int(11) NOT NULL,
-  `retirer` tinyint(4) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-
---
--- Déchargement des données de la table `outils`
---
+(4, 'Lucie', 'lucie@exemple.fr', '$2y$10$2WtW8r65jferwiaq1cKJ4eNeGtpbMgYyue01JL.3hPLI3GrbcGy1G', 0, '2026-12-02'),
+(5, 'Hugo', 'hugo@exemple.fr', '$2y$10$2WtW8r65jferwiaq1cKJ4eNeGtpbMgYyue01JL.3hPLI3GrbcGy1G', 0, '2026-12-09');
 
 INSERT INTO `outils` (`id`, `nom`, `photo`, `description`, `etat`, `date_ajout`, `categories_id`, `retirer`) VALUES
 (1, 'Perceuse-visseuse sans fil', 'perceuse-visseuse-sans-fil.jpg', 'Perceuse-visseuse 18 V livrée avec 2 batteries, un chargeur et un coffret d&#039;embouts. Idéale pour monter des meubles et percer le bois ou le métal.', 'bon', '2026-11-22', 1, 0),
@@ -260,124 +324,37 @@ INSERT INTO `outils` (`id`, `nom`, `photo`, `description`, `etat`, `date_ajout`,
 (81, 'Décapeur thermique', NULL, 'Décapeur 2000 W (retiré car hors service).', 'usé', '2026-02-07', 5, 1),
 (82, 'Tronçonneuse', 'c450908917b7e1e3.jpg', 'Tronçonneuse thermique pour l&#039;élagage et la coupe du bois de chauffage. Gants et lunettes de protection indispensables.', 'neuf', '2026-12-04', 4, 0);
 
---
--- Index pour les tables déchargées
---
+INSERT INTO `emprunts` (`id`, `date_demande`, `date_debut`, `date_retour_prevue`, `date_retour_reel`, `statut`, `membres_id`, `outils_id`) VALUES
+(1, '2026-11-12', '2026-11-14', '2026-11-21', NULL, 'en_cours', 2, 5),
+(2, '2026-11-23', '2026-11-25', '2026-12-05', NULL, 'en_cours', 3, 31),
+(3, '2026-12-03', '2026-12-05', '2026-12-12', NULL, 'en_attente', 3, 1),
+(4, '2026-10-15', '2026-10-17', '2026-10-28', '2026-10-28', 'rendu', 2, 23),
+(5, '2026-11-05', '2026-11-07', '2026-11-11', '2026-11-11', 'rendu', 3, 60),
+(6, '2026-11-16', '2026-11-18', '2026-11-21', NULL, 'annule', 3, 13),
+(7, '2026-08-20', '2026-08-22', '2026-08-29', '2026-08-29', 'rendu', 2, 81),
+(8, '2026-09-30', '2026-10-03', '2026-10-07', '2026-10-07', 'rendu', 3, 67),
+(9, '2026-12-04', '2027-01-13', '2027-01-23', NULL, 'en_attente', 4, 50);
 
---
--- Index pour la table `avis`
---
-ALTER TABLE `avis`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_avis_emprunts1_idx` (`emprunts_id`);
+INSERT INTO `avis` (`id`, `note`, `commentaire`, `emprunts_id`) VALUES
+(1, 5, 'Très efficace, j&#039;ai poncé tout mon parquet en un week-end.', 4),
+(2, 4, 'Pratique et précis, bien plus rapide qu&#039;un mètre ruban.', 5),
+(3, 5, 'Ma terrasse est comme neuve. Super service !', 8);
 
---
--- Index pour la table `categories`
---
-ALTER TABLE `categories`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `nom_UNIQUE` (`nom`);
+INSERT INTO `messages` (`id`, `nom`, `email`, `sujet`, `contenu`, `date_envoi`, `traite`, `membres_id`) VALUES
+(1, 'Sophie Martin', 'sophie.martin@exemple.fr', 'Don de matériel', 'Bonjour, je déménage et j&#039;ai une scie sauteuse et une ponceuse en bon état. Est-ce que l&#039;association accepte les dons ? Merci !', '2026-12-02 10:37:06', 0, NULL),
+(2, 'Yanis', 'yanis@exemple.fr', 'Prolonger mon emprunt ?', 'Bonjour, est-il possible de garder la cisaille à haie une semaine de plus ? Personne d&#039;autre ne l&#039;a réservée. Merci.', '2026-12-04 05:37:06', 0, 3),
+(3, 'Camille', 'camille@exemple.fr', 'Horaires des fêtes', 'Bonjour, le local sera-t-il ouvert pendant les vacances de Noël ?', '2026-11-14 10:37:06', 1, 2);
 
---
--- Index pour la table `emprunts`
---
-ALTER TABLE `emprunts`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_emprunts_mebres1_idx` (`membres_id`),
-  ADD KEY `fk_emprunts_outils1_idx` (`outils_id`);
+-- L1 : cotisations 2026 de Marc, Camille, Yanis et Lucie ; 2027 déjà réglée par Marc et Lucie.
+-- Hugo n'a pas réglé sa cotisation : il peut consulter le catalogue mais pas réserver.
+INSERT INTO `adhesions` (`id`, `annee`, `montant`, `moyen`, `membres_id`, `date_paiement`) VALUES
+(1, 2026, 15.00, 'cheque', 1, '2026-05-20'),
+(2, 2026, 15.00, 'especes', 2, '2026-09-05'),
+(3, 2026, 15.00, 'cheque', 3, '2026-10-21'),
+(4, 2026, 15.00, 'especes', 4, '2026-12-02'),
+(5, 2027, 15.00, 'especes', 1, '2026-12-09'),
+(6, 2027, 15.00, 'cheque', 4, '2026-12-09');
 
---
--- Index pour la table `membres`
---
-ALTER TABLE `membres`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `pseudo_UNIQUE` (`pseudo`),
-  ADD UNIQUE KEY `email_UNIQUE` (`email`);
-
---
--- Index pour la table `messages`
---
-ALTER TABLE `messages`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_messages_membres1_idx` (`membres_id`);
-
---
--- Index pour la table `outils`
---
-ALTER TABLE `outils`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_outils_ccategories_idx` (`categories_id`);
-
---
--- AUTO_INCREMENT pour les tables déchargées
---
-
---
--- AUTO_INCREMENT pour la table `avis`
---
-ALTER TABLE `avis`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT pour la table `categories`
---
-ALTER TABLE `categories`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
-
---
--- AUTO_INCREMENT pour la table `emprunts`
---
-ALTER TABLE `emprunts`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
-
---
--- AUTO_INCREMENT pour la table `membres`
---
-ALTER TABLE `membres`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
---
--- AUTO_INCREMENT pour la table `messages`
---
-ALTER TABLE `messages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT pour la table `outils`
---
-ALTER TABLE `outils`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=83;
-
---
--- Contraintes pour les tables déchargées
---
-
---
--- Contraintes pour la table `avis`
---
-ALTER TABLE `avis`
-  ADD CONSTRAINT `fk_avis_emprunts1` FOREIGN KEY (`emprunts_id`) REFERENCES `emprunts` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION;
-
---
--- Contraintes pour la table `emprunts`
---
-ALTER TABLE `emprunts`
-  ADD CONSTRAINT `fk_emprunts_mebres1` FOREIGN KEY (`membres_id`) REFERENCES `membres` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  ADD CONSTRAINT `fk_emprunts_outils1` FOREIGN KEY (`outils_id`) REFERENCES `outils` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION;
-
---
--- Contraintes pour la table `messages`
---
-ALTER TABLE `messages`
-  ADD CONSTRAINT `fk_messages_membres1` FOREIGN KEY (`membres_id`) REFERENCES `membres` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION;
-
---
--- Contraintes pour la table `outils`
---
-ALTER TABLE `outils`
-  ADD CONSTRAINT `fk_outils_ccategories` FOREIGN KEY (`categories_id`) REFERENCES `categories` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION;
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+SET SQL_MODE=@OLD_SQL_MODE;
+SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
