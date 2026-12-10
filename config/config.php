@@ -19,7 +19,7 @@ define('ASSO_EMAIL', 'contact@labricotheque.fr');
 define('ASSO_INSTAGRAM', 'labricotheque.rouen');
 define('ASSO_HORAIRES', "Mercredi\u{00A0}17\u{00A0}h\u{00A0}–\u{00A0}19\u{00A0}h · Samedi\u{00A0}10\u{00A0}h\u{00A0}–\u{00A0}12\u{00A0}h");
 define('ASSO_COTISATION', '15 € par an');
-define('ASSO_COTISATION_INFO', "La cotisation de 15 € par an se paie au local, en espèces ou par chèque, lors du premier retrait d'un outil.");
+define('ASSO_COTISATION_INFO', "La cotisation de 15 € par an se paie au local pendant une permanence, en espèces ou par chèque. Elle vaut pour l'année civile et doit être réglée avant de pouvoir réserver.");
 // Règles de prêt : jours de permanence (retraits et retours), semaines réservables à l'avance,
 // durée maximale d'un emprunt (RG4), réservations/emprunts en cours au maximum (RG5), outils par page (O2)
 define('JOURS_PERMANENCE', [3 => 'mercredi', 6 => 'samedi']);

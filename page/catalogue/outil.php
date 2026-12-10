@@ -12,11 +12,6 @@ if (!$outil) {
 }
 
 
-// Premier emprunt du membre : on lui rappelle que la cotisation se paie au local
-$premierEmprunt = user() && requete("SELECT COUNT(*) FROM emprunts WHERE membres_id = ? AND statut IN ('en_cours', 'rendu')",
-                                    [user()['id']])->fetchColumn() == 0;
-
-
 $erreurs = [];
 $debut = $_POST['date_debut'] ?? '';
 $fin   = $_POST['date_fin'] ?? '';
@@ -33,8 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  VALUES (?, ?, ?, ?, ?, 'en_attente')",
                 [user()['id'], $outil['id'], date('Y-m-d'), $debut, $fin]);
         flash('Réservation enregistrée ! Elle est « en attente » jusqu\'à sa validation par un bénévole. '
-            . 'Retrait au local le ' . date_longue($debut) . ' pendant la permanence.'
-            . ($premierEmprunt ? ' ' . ASSO_COTISATION_INFO : ''));
+            . 'Retrait au local le ' . date_longue($debut) . ' pendant la permanence.');
         redirect(url('page/membre/mes-emprunts.php'));
     }
 }
@@ -87,6 +81,10 @@ require __DIR__ . '/../../inc/header.php';
 
         <?php if (!$outil['disponible']): ?>
             <p class="carte-info">Cet outil sera de nouveau réservable dès son retour au local.</p>
+        <?php elseif (user() && !cotisation_a_jour(user()['id'])): ?>
+            <?php // L1 : pas de formulaire tant que la cotisation de l'année n'est pas payée ?>
+            <p class="carte-info">Ta cotisation <?= date('Y') ?> n'est pas encore réglée. Passe la payer au local pendant une permanence
+               (<?= e(ASSO_HORAIRES) ?>), en espèces ou par chèque : tu pourras ensuite réserver cet outil.</p>
         <?php elseif (user()): ?>
             <?php $dates = dates_permanence(); ?>
             <form method="post" class="form-reservation" novalidate>
@@ -116,9 +114,6 @@ require __DIR__ . '/../../inc/header.php';
                         </select>
                     </label>
                 </div>
-                <?php if ($premierEmprunt): ?>
-                    <p class="carte-info">💡 Premier emprunt : <?= e(ASSO_COTISATION_INFO) ?></p>
-                <?php endif; ?>
                 <button class="btn">Envoyer la demande</button>
             </form>
         <?php else: ?>
