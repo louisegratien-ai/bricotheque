@@ -33,9 +33,23 @@ $actifs = array_filter($emprunts, fn($em) => in_array($em['statut'], ['en_attent
 $passes = array_filter($emprunts, fn($em) => in_array($em['statut'], ['rendu', 'annule']));
 $enRetard = array_filter($actifs, fn($em) => jours_retard($em) > 0);
 
+// L1 : état de la cotisation de l'année en cours (sans elle, pas de réservation possible)
+$anneeEnCours = (int) date('Y');
+$cotisation = requete("SELECT `montant`, `moyen`, `date_paiement` FROM `adhesions` WHERE `membres_id` = ? AND `annee` = ?",
+                      [user()['id'], $anneeEnCours])->fetch();
+
 require __DIR__ . '/../../inc/header.php';
 ?>
 <h1>Mes emprunts</h1>
+
+<?php if ($cotisation): ?>
+    <p class="aide">Cotisation <?= $anneeEnCours ?> : <span class="statut statut-rendu">À jour</span>
+       réglée le <?= date_fr($cotisation['date_paiement']) ?>
+       (<?= number_format($cotisation['montant'], 2, ',', ' ') ?> €, <?= MOYEN_PAIEMENT[$cotisation['moyen']] ?? $cotisation['moyen'] ?>).</p>
+<?php else: ?>
+    <p class="alerte alerte-erreur">Ta cotisation <?= $anneeEnCours ?> n'est pas encore réglée : tu ne peux pas réserver pour le moment.
+       Passe la payer au local pendant une permanence (<?= e(ASSO_HORAIRES) ?>), en espèces ou par chèque.</p>
+<?php endif; ?>
 
 <?php if ($enRetard): ?>
     <p class="alerte alerte-erreur">⚠ Tu as un emprunt en retard. Rapporte l'outil au local au plus vite :

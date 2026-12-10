@@ -35,13 +35,14 @@ require __DIR__ . '/../../inc/header.php';
     <section>
         <h2 class="titre-section">Comment ça marche ?</h2>
         <ol class="etapes">
-            <li><strong>Crée ton compte</strong> sur le site : c'est gratuit et tu peux réserver tout de suite.</li>
+            <li><strong>Crée ton compte</strong> sur le site : c'est gratuit.</li>
+            <li><strong>Règle ta cotisation</strong> de <?= e(ASSO_COTISATION) ?> au local, pendant une permanence
+                (espèces ou chèque). Elle vaut pour l'année civile : une fois réglée, tu peux réserver.</li>
             <li><strong>Réserve un outil</strong> en choisissant une date de retrait et une date de retour,
                 toujours un <strong>mercredi ou un samedi</strong> (jours de permanence).
                 Un emprunt dure <?= DUREE_MAX ?> jours maximum à partir du retrait.</li>
             <li><strong>Un bénévole valide</strong> ta demande.</li>
-            <li><strong>Viens chercher l'outil</strong> au local pendant la permanence prévue.
-                Lors du premier retrait, règle ta cotisation de <?= e(ASSO_COTISATION) ?> (espèces ou chèque).</li>
+            <li><strong>Viens chercher l'outil</strong> au local pendant la permanence prévue.</li>
             <li><strong>Rapporte-le</strong> à la date prévue, pendant une permanence.</li>
         </ol>
         <p class="carte-info">Exemple : retrait le samedi 5, retour au plus tard le samedi 19.</p>
