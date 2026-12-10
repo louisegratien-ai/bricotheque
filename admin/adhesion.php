@@ -72,7 +72,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST"){
 }
 
 // Cotisations de l'année en cours, de la plus récente à la plus ancienne (jointure pour avoir le pseudo du membre)
+$anneeEnCours = (int) date('Y');
+$cotisations = requete("SELECT a.`montant`, a.`moyen`, a.`date_paiement`, m.`pseudo`
+                        FROM `adhesions` a
+                        JOIN `membres` m ON m.`id` = a.`membres_id`
+                        WHERE a.`annee` = ?
+                        ORDER BY a.`date_paiement` DESC, a.`id` DESC", [$anneeEnCours])->fetchAll();
 
+// Membres pas à jour : ceux qui n'ont aucune cotisation pour l'année en cours.
+// LEFT JOIN garde aussi les membres sans cotisation (les colonnes de adhesions valent alors NULL).
+// La condition sur l'année est dans le ON et pas dans le WHERE : dans le WHERE, elle éliminerait
+// justement les lignes à NULL, c'est-à-dire les membres qu'on cherche.
+$pasAJour = requete("SELECT m.`pseudo`, m.`email`, m.`date_inscription`
+                     FROM `membres` m
+                     LEFT JOIN `adhesions` a ON a.`membres_id` = m.`id` AND a.`annee` = ?
+                     WHERE a.`id` IS NULL
+                     ORDER BY m.`pseudo`", [$anneeEnCours])->fetchAll();
 
 $titre = 'Adhésion';
 require __DIR__ . '/../inc/header.php';
@@ -123,6 +138,71 @@ require __DIR__ . '/../inc/header.php';
         <button type="submit" class="btn btn-large">Enregistrer le paiement</button>
 
     </form>
+
+
+</section>
+
+<section class="bloc-espace">
+    <h2>Cotisations <?= $anneeEnCours ?> (<?= count($cotisations) ?>)</h2>
+    <?php if (empty($cotisations)): ?>
+        <p>Aucune cotisation enregistrée pour <?= $anneeEnCours ?>.</p>
+    <?php else: ?>
+        <div class="tableau-scroll">
+            <table class="tableau">
+                <thead>
+                <tr>
+                    <th>Membre</th>
+                    <th>Montant</th>
+                    <th>Date du paiement</th>
+                    <th>Moyen de paiement</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($cotisations as $c): ?>
+                    <tr>
+                        <td><?= $c['pseudo'] ?></td>
+                        <?php // Montant à la française : 15,00 € ?>
+                        <td><?= number_format($c['montant'], 2, ',', ' ') ?> €</td>
+                        <td><?= date_fr($c['date_paiement']) ?></td>
+                        <td><?= MOYEN_PAIEMENT[$c['moyen']] ?? $c['moyen'] ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>
+
+<section class="bloc-espace">
+    <h2>Membres pas à jour en <?= $anneeEnCours ?> (<?= count($pasAJour) ?>)</h2>
+    <?php if (empty($pasAJour)): ?>
+        <p>Tous les membres sont à jour de leur cotisation <?= $anneeEnCours ?>.</p>
+    <?php else: ?>
+        <p class="aide">Ils peuvent se connecter et consulter le catalogue, mais pas réserver tant que leur cotisation n'est pas réglée.</p>
+        <div class="tableau-scroll">
+            <table class="tableau">
+                <thead>
+                <tr>
+                    <th>Membre</th>
+                    <th>E-mail</th>
+                    <th>Inscrit le</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($pasAJour as $m): ?>
+                    <tr>
+                        <td><?= $m['pseudo'] ?></td>
+                        <td><a href="mailto:<?= $m['email'] ?>"><?= $m['email'] ?></a></td>
+                        <td><?= $m['date_inscription'] ? date_fr($m['date_inscription']) : '—' ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>
+
+
 
 
 
